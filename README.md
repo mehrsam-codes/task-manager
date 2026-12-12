@@ -1,8 +1,6 @@
-\<!-- ================= TASKFLOW README ================= -->
+ <div align="center">
 
-\<div align="center">
-
-\<img src="images/TaskFlow_ Modern Task Management Dashboard.png" alt="TaskFlow Project Banner" width="100%">
+<img src="assets/images/taskflow-banner.png" alt="TaskFlow Project Banner" width="100%">
 
 # TaskFlow
 
@@ -10,16 +8,11 @@
 
 **A Simple, Modern & Efficient Task Management System**
 
-
-
-\
-
-
-\<br>
+<br>
 
 **[Features](#-features) • [Technologies](#-technologies) • [Installation](#-installation) • [Contributing](#-looking-for-frontend-developers)**
 
-\</div>
+</div>
 
 ---
 
@@ -31,14 +24,14 @@ Our mission is to create a clean, intuitive, and efficient platform that makes t
 
 ## ✨ Features
 
-| Feature              | Description                                     |
-| -------------------- | ----------------------------------------------- |
-| 🔐 Authentication    | User registration and login                     |
-| 📝 Task Management   | Create, edit, and delete tasks                  |
-| 📊 Task Dashboard    | Organize and overview your tasks                |
-| ⚡ Task Status        | Track task progress                             |
-| 🔒 Security          | Secure password handling and session management |
-| 📱 Responsive Design | Designed for different screen sizes             |
+| Feature | Description |
+|---|---|
+| 🔐 Authentication | User registration and login |
+| 📝 Task Management | Create, edit, and delete tasks |
+| 📊 Task Dashboard | Organize and overview your tasks |
+| ⚡ Task Status | Track task progress |
+| 🔒 Security | Secure password handling and session management |
+| 📱 Responsive Design | Designed for different screen sizes |
 
 ## 🛠️ Technologies
 
@@ -96,7 +89,7 @@ TaskFlow/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone mehrsam-codes
 ```
 
 ### 2. Enter the project directory
@@ -123,7 +116,7 @@ Visit the local address configured for your project.
 
 ## 🤝 Looking for Frontend Developers!
 
-\<div align="center">
+<div align="center">
 
 ### Let's Build TaskFlow Together!
 
@@ -131,7 +124,7 @@ Visit the local address configured for your project.
 
 We're looking for passionate developers to collaborate on TaskFlow and help us create a better user experience.
 
-\</div>
+</div>
 
 ### Who Can Join?
 
@@ -155,7 +148,8 @@ We're looking for developers interested in:
 
 ## 🚧 Project Status
 
-\<details> \<summary>\<strong>Current Development Status\</strong>\</summary>
+<details>
+<summary><strong>Current Development Status</strong></summary>
 
 TaskFlow is currently under active development.
 
@@ -163,11 +157,11 @@ The backend is being developed with native PHP and MySQL. We are continuously im
 
 Some features may change as development progresses.
 
-\</details>
+</details>
 
 ## 👨‍💻 Developer
 
-\<div align="center">
+<div align="center">
 
 ### Mehrsam Mirshekar
 
@@ -175,11 +169,11 @@ Some features may change as development progresses.
 
 Building TaskFlow with a focus on clean code, maintainability, and practical software development.
 
-\</div>
+</div>
 
 ---
 
-\<div align="center">
+<div align="center">
 
 ### ⭐ Support the Project
 
@@ -189,6 +183,4 @@ If you find TaskFlow interesting, consider giving this repository a star!
 
 Made with ❤️ and code.
 
-\</div>
-
-\<!-- ================= END README ================= -->
+</div>
