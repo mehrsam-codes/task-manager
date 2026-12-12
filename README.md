@@ -35,16 +35,14 @@ Our mission is to create a clean, intuitive, and efficient platform that makes t
 
 
 ## 🚀 Project Identity
+## 😉 I Named This Project Karban(کاربان)
 
 <div align="center">
 
-<img src="images/Gemini_Generated_Image_8y8tr58y8tr58y8t.jpeg.png" alt="Karban Project Banner" width="100%">
 
-# Karban (کاربان)
+<img src="images/logo.jpeg" alt="Karban Project Banner" width="100%">
 
-**Plan. Organize. Achieve.**
 
-*A Simple, Modern & Efficient Task Management System*
 
 </div>
 
