@@ -1,6 +1,6 @@
  <div align="center">
 
-<img src="assets/images/taskflow-banner.png" alt="TaskFlow Project Banner" width="100%">
+<img src="images/TaskFlow_ Modern Task Management Dashboard.png alt="TaskFlow Project Banner" width="100%">
 
 # TaskFlow
 
