@@ -33,6 +33,21 @@ Our mission is to create a clean, intuitive, and efficient platform that makes t
 | 🔒 Security | Secure password handling and session management |
 | 📱 Responsive Design | Designed for different screen sizes |
 
+
+## 🚀 Project Identity
+
+<div align="center">
+
+<img src="images/Gemini_Generated_Image_8y8tr58y8tr58y8t.jpeg.png" alt="Karban Project Banner" width="100%">
+
+# Karban (کاربان)
+
+**Plan. Organize. Achieve.**
+
+*A Simple, Modern & Efficient Task Management System*
+
+</div>
+
 ## 🛠️ Technologies
 
 ### Backend
