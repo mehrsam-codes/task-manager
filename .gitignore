@@ -1,3 +1,5 @@
 /.idea
 frontend/src/images/brand/brand-02.svg
 .env
+frontend/build/images/brand/brand-03.svg
+*.svg
