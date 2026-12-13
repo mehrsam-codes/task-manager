@@ -26,21 +26,19 @@ $dbpass = getenv('DB_PASSWORD');
 try {
 
     $db = DB::db_connection(
-            $dbhost,
-            $dbuser,
-            $dbpass,
-            $dbname
+        $dbhost,
+        $dbuser,
+        $dbpass,
+        $dbname
     );
 
     // 4. دریافت تسک‌های کاربر
     $tasks = Tasks::getTasks($db, $user_id);
-
 } catch (Throwable $e) {
 
     error_log($e->getMessage());
 
     $tasks = false;
-
 }
 
 // 5. دریافت پیام‌های موقت
@@ -66,7 +64,6 @@ unset($_SESSION['task_error']);
     <?php include __DIR__ . '/includes/bootstrap_link.php'; ?>
 
     <style>
-
         :root {
             --primary: #dc3545;
             --primary-dark: #bd2636;
@@ -568,6 +565,7 @@ unset($_SESSION['task_error']);
                 opacity: 0;
                 transform: translateY(12px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -579,6 +577,7 @@ unset($_SESSION['task_error']);
                 opacity: 0;
                 transform: translateY(-8px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -656,404 +655,395 @@ unset($_SESSION['task_error']);
             }
 
         }
-
     </style>
 
 </head>
 
 <body>
 
-<!-- Header -->
-<?php include __DIR__ . '/includes/header.php'; ?>
+    <!-- Header -->
+    <?php include __DIR__ . '/includes/header.php'; ?>
 
 
-<main class="container tasks-container">
+    <main class="container tasks-container">
 
-    <!-- Page Title -->
-    <div class="page-head">
+        <!-- Page Title -->
+        <div class="page-head">
 
-        <div>
+            <div>
 
-            <h1 class="page-title">
-                مدیریت وظایف
-            </h1>
+                <h1 class="page-title">
+                    مدیریت وظایف
+                </h1>
 
-            <p class="page-subtitle">
-                وظایف خود را مشاهده، ویرایش و مدیریت کنید.
-            </p>
+                <p class="page-subtitle">
+                    وظایف خود را مشاهده، ویرایش و مدیریت کنید.
+                </p>
 
-        </div>
-
-        <a href="pages/add_task.php" class="add-task-btn">
-
-            <i class="bi bi-plus-lg"></i>
-
-            <span>افزودن وظیفه جدید</span>
-
-        </a>
-
-    </div>
-
-
-    <!-- Success Message -->
-    <?php if ($taskSuccess): ?>
-
-        <div class="alert alert-success task-alert">
-
-            <i class="bi bi-check-circle-fill"></i>
-
-            <?= htmlspecialchars($taskSuccess, ENT_QUOTES, 'UTF-8') ?>
-
-        </div>
-
-    <?php endif; ?>
-
-
-    <!-- Error Message -->
-    <?php if ($taskError): ?>
-
-        <div class="alert alert-danger task-alert">
-
-            <i class="bi bi-exclamation-circle-fill"></i>
-
-            <?= htmlspecialchars($taskError, ENT_QUOTES, 'UTF-8') ?>
-
-        </div>
-
-    <?php endif; ?>
-
-
-    <!-- Stats & Filters (فقط با جاوااسکریپت پر و نمایش داده می‌شوند) -->
-    <div id="tasksToolbar" hidden>
-
-        <div class="stats-row">
-
-            <div class="stat-card">
-                <div class="stat-icon all"><i class="bi bi-list-task"></i></div>
-                <div>
-                    <div class="stat-number" id="statAll">0</div>
-                    <div class="stat-label">همه وظایف</div>
-                </div>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon done"><i class="bi bi-check2-circle"></i></div>
-                <div>
-                    <div class="stat-number" id="statDone">0</div>
-                    <div class="stat-label">انجام‌شده</div>
-                </div>
+            <a href="pages/add_task.php" class="add-task-btn">
+
+                <i class="bi bi-plus-lg"></i>
+
+                <span>افزودن وظیفه جدید</span>
+
+            </a>
+
+        </div>
+
+
+        <!-- Success Message -->
+        <?php if ($taskSuccess): ?>
+
+            <div class="alert alert-success task-alert">
+
+                <i class="bi bi-check-circle-fill"></i>
+
+                <?= htmlspecialchars($taskSuccess, ENT_QUOTES, 'UTF-8') ?>
+
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon todo"><i class="bi bi-hourglass-split"></i></div>
-                <div>
-                    <div class="stat-number" id="statTodo">0</div>
-                    <div class="stat-label">انجام‌نشده</div>
+        <?php endif; ?>
+
+
+        <!-- Error Message -->
+        <?php if ($taskError): ?>
+
+            <div class="alert alert-danger task-alert">
+
+                <i class="bi bi-exclamation-circle-fill"></i>
+
+                <?= htmlspecialchars($taskError, ENT_QUOTES, 'UTF-8') ?>
+
+            </div>
+
+        <?php endif; ?>
+
+
+        <!-- Stats & Filters (فقط با جاوااسکریپت پر و نمایش داده می‌شوند) -->
+        <div id="tasksToolbar" hidden>
+
+            <div class="stats-row">
+
+                <div class="stat-card">
+                    <div class="stat-icon all"><i class="bi bi-list-task"></i></div>
+                    <div>
+                        <div class="stat-number" id="statAll">0</div>
+                        <div class="stat-label">همه وظایف</div>
+                    </div>
                 </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon done"><i class="bi bi-check2-circle"></i></div>
+                    <div>
+                        <div class="stat-number" id="statDone">0</div>
+                        <div class="stat-label">انجام‌شده</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon todo"><i class="bi bi-hourglass-split"></i></div>
+                    <div>
+                        <div class="stat-number" id="statTodo">0</div>
+                        <div class="stat-label">انجام‌نشده</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="فیلتر وظایف">
+                <button type="button" class="filter-btn active" data-filter="all">همه</button>
+                <button type="button" class="filter-btn" data-filter="pending">انجام‌نشده</button>
+                <button type="button" class="filter-btn" data-filter="done">انجام‌شده</button>
             </div>
 
         </div>
 
-        <div class="filter-bar" role="tablist" aria-label="فیلتر وظایف">
-            <button type="button" class="filter-btn active" data-filter="all">همه</button>
-            <button type="button" class="filter-btn" data-filter="pending">انجام‌نشده</button>
-            <button type="button" class="filter-btn" data-filter="done">انجام‌شده</button>
-        </div>
 
-    </div>
+        <!-- Tasks -->
+        <?php if ($tasks instanceof mysqli_result): ?>
 
+            <?php if (mysqli_num_rows($tasks) > 0): ?>
 
-    <!-- Tasks -->
-    <?php if ($tasks instanceof mysqli_result): ?>
+                <?php while ($row = mysqli_fetch_assoc($tasks)): ?>
 
-        <?php if (mysqli_num_rows($tasks) > 0): ?>
+                    <div class="task-card">
 
-            <?php while ($row = mysqli_fetch_assoc($tasks)): ?>
+                        <!-- Task Header -->
+                        <div class="task-header">
 
-                <div class="task-card">
+                            <div class="task-info">
 
-                    <!-- Task Header -->
-                    <div class="task-header">
+                                <h5 class="task-title">
 
-                        <div class="task-info">
-
-                            <h5 class="task-title">
-
-                                <?= htmlspecialchars(
+                                    <?= htmlspecialchars(
                                         $row['body'],
                                         ENT_QUOTES,
                                         'UTF-8'
-                                ) ?>
+                                    ) ?>
 
-                            </h5>
+                                </h5>
 
-                            <span class="task-date">
+                                <span class="task-date">
 
-                                <i class="bi bi-calendar3"></i>
+                                    <i class="bi bi-calendar3"></i>
 
-                                تاریخ ایجاد:
+                                    تاریخ ایجاد:
 
-                                <?= htmlspecialchars(
+                                    <?= htmlspecialchars(
                                         $row['created_date'],
                                         ENT_QUOTES,
                                         'UTF-8'
-                                ) ?>
+                                    ) ?>
 
-                            </span>
+                                </span>
+
+                            </div>
+
+
+                            <!-- Task Status -->
+                            <div class="task-status">
+
+                                <?php if ((int) $row['status'] === 1): ?>
+
+                                    <span class="status-badge status-completed">
+
+                                        <i class="bi bi-check-circle-fill"></i>
+
+                                        انجام‌شده
+
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="status-badge status-pending">
+
+                                        <i class="bi bi-clock"></i>
+
+                                        انجام‌نشده
+
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </div>
 
                         </div>
 
 
-                        <!-- Task Status -->
-                        <div class="task-status">
+                        <!-- Task Actions -->
+                        <div class="task-actions">
 
-                            <?php if ((int) $row['status'] === 1): ?>
-
-                                <span class="status-badge status-completed">
-
-                                    <i class="bi bi-check-circle-fill"></i>
-
-                                    انجام‌شده
-
-                                </span>
-
-                            <?php else: ?>
-
-                                <span class="status-badge status-pending">
-
-                                    <i class="bi bi-clock"></i>
-
-                                    انجام‌نشده
-
-                                </span>
-
-                            <?php endif; ?>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- Task Actions -->
-                    <div class="task-actions">
-
-                        <!-- Delete Form -->
-                        <form
+                            <!-- Delete Form -->
+                            <form
                                 action="pages/delete.php"
                                 method="POST"
-                                onsubmit="return confirm('از حذف این تسک مطمئنی؟');"
-                        >
+                                onsubmit="return confirm('از حذف این تسک مطمئنی؟');">
 
-                            <input
+                                <input
                                     type="hidden"
                                     name="task_id"
-                                    value="<?= (int) $row['id'] ?>"
-                            >
+                                    value="<?= (int) $row['id'] ?>">
 
-                            <button
+                                <button
                                     type="submit"
-                                    class="task-delete-btn"
-                            >
+                                    class="task-delete-btn">
 
-                                <i class="bi bi-trash3"></i>
+                                    <i class="bi bi-trash3"></i>
 
-                                حذف تسک
+                                    حذف تسک
+
+                                </button>
+
+                            </form>
+
+
+                            <!-- Edit Toggle -->
+                            <button
+                                type="button"
+                                class="task-edit-toggle"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#editTask<?= (int) $row['id'] ?>"
+                                aria-expanded="false"
+                                aria-controls="editTask<?= (int) $row['id'] ?>">
+
+                                <i class="bi bi-pencil-square"></i>
+
+                                ویرایش تسک
+
+                                <i class="bi bi-chevron-down chevron"></i>
 
                             </button>
 
-                        </form>
+                        </div>
 
 
-                        <!-- Edit Toggle -->
-                        <button
-                                type="button"
-                                class="task-edit-toggle"
-                                data-toggle="collapse"
-                                data-target="#editTask<?= (int) $row['id'] ?>"
-                                aria-expanded="false"
-                                aria-controls="editTask<?= (int) $row['id'] ?>"
-                        >
-
-                            <i class="bi bi-pencil-square"></i>
-
-                            ویرایش تسک
-
-                            <i class="bi bi-chevron-down chevron"></i>
-
-                        </button>
-
-                    </div>
-
-
-                    <!-- Edit Form -->
-                    <div
+                        <!-- Edit Form -->
+                        <div
                             class="collapse task-edit-area"
-                            id="editTask<?= (int) $row['id'] ?>"
-                    >
+                            id="editTask<?= (int) $row['id'] ?>">
 
-                        <form
+                            <form
                                 action="pages/edit.php"
-                                method="POST"
-                        >
+                                method="POST">
 
-                            <input
+                                <input
                                     type="hidden"
                                     name="task_id"
-                                    value="<?= (int) $row['id'] ?>"
-                            >
+                                    value="<?= (int) $row['id'] ?>">
 
-                            <label class="edit-label">
+                                <label class="edit-label">
 
-                                ویرایش توضیحات تسک
+                                    ویرایش توضیحات تسک
 
-                            </label>
+                                </label>
 
-                            <textarea
+                                <textarea
                                     name="body"
                                     class="task-edit-input"
                                     rows="3"
-                                    required
-                            ><?= htmlspecialchars(
-                                        $row['body'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                ) ?></textarea>
+                                    required><?= htmlspecialchars(
+                                                    $row['body'],
+                                                    ENT_QUOTES,
+                                                    'UTF-8'
+                                                ) ?></textarea>
 
 
-                            <button
+                                <button
                                     type="submit"
-                                    class="task-save-btn"
-                            >
+                                    class="task-save-btn">
 
-                                <i class="bi bi-check2"></i>
+                                    <i class="bi bi-check2"></i>
 
-                                ذخیره تغییرات
+                                    ذخیره تغییرات
 
-                            </button>
+                                </button>
 
-                        </form>
+                            </form>
+
+                        </div>
 
                     </div>
 
+                <?php endwhile; ?>
+
+
+                <div class="filter-empty" id="filterEmpty">
+                    وظیفه‌ای با این فیلتر پیدا نشد.
                 </div>
 
-            <?php endwhile; ?>
+
+            <?php else: ?>
 
 
-            <div class="filter-empty" id="filterEmpty">
-                وظیفه‌ای با این فیلتر پیدا نشد.
-            </div>
+                <!-- Empty State -->
+                <div class="empty-state">
+
+                    <i class="bi bi-clipboard-check empty-icon"></i>
+
+                    <h5>
+                        هنوز هیچ وظیفه‌ای ندارید!
+                    </h5>
+
+                    <p>
+                        با دکمه‌ی «افزودن وظیفه جدید» در بالای صفحه، اولین وظیفه خود را ایجاد کنید.
+                    </p>
+
+                </div>
+
+
+            <?php endif; ?>
 
 
         <?php else: ?>
 
 
-            <!-- Empty State -->
-            <div class="empty-state">
+            <!-- Database Error -->
+            <div class="alert alert-danger text-center db-error">
 
-                <i class="bi bi-clipboard-check empty-icon"></i>
-
-                <h5>
-                    هنوز هیچ وظیفه‌ای ندارید!
-                </h5>
-
-                <p>
-                    با دکمه‌ی «افزودن وظیفه جدید» در بالای صفحه، اولین وظیفه خود را ایجاد کنید.
-                </p>
+                دریافت وظایف با مشکل مواجه شد.
 
             </div>
 
 
         <?php endif; ?>
 
+    </main>
 
-    <?php else: ?>
-
-
-        <!-- Database Error -->
-        <div class="alert alert-danger text-center db-error">
-
-            دریافت وظایف با مشکل مواجه شد.
-
-        </div>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
+    <!-- Bootstrap JS -->
+    <?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
 
 
-    <?php endif; ?>
+    <script>
+        (function() {
 
-</main>
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.task-card'));
 
-
-<!-- Bootstrap JS -->
-<?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
-
-
-<script>
-    (function () {
-
-        var cards = Array.prototype.slice.call(document.querySelectorAll('.task-card'));
-
-        if (!cards.length) {
-            return;
-        }
-
-        var done = 0;
-
-        // تعیین وضعیت هر کارت از روی بج وضعیت + انیمیشن پله‌ای
-        cards.forEach(function (card, i) {
-
-            var isDone = !!card.querySelector('.status-completed');
-
-            card.classList.add(isDone ? 'is-done' : 'is-pending');
-            card.dataset.state = isDone ? 'done' : 'pending';
-            card.style.animationDelay = Math.min(i * 50, 400) + 'ms';
-
-            if (isDone) {
-                done++;
+            if (!cards.length) {
+                return;
             }
 
-        });
+            var done = 0;
 
-        // آمار
-        document.getElementById('statAll').textContent = cards.length;
-        document.getElementById('statDone').textContent = done;
-        document.getElementById('statTodo').textContent = cards.length - done;
-        document.getElementById('tasksToolbar').hidden = false;
+            // تعیین وضعیت هر کارت از روی بج وضعیت + انیمیشن پله‌ای
+            cards.forEach(function(card, i) {
 
-        // فیلتر
-        var buttons = document.querySelectorAll('.filter-btn');
-        var emptyMsg = document.getElementById('filterEmpty');
+                var isDone = !!card.querySelector('.status-completed');
 
-        buttons.forEach(function (btn) {
+                card.classList.add(isDone ? 'is-done' : 'is-pending');
+                card.dataset.state = isDone ? 'done' : 'pending';
+                card.style.animationDelay = Math.min(i * 50, 400) + 'ms';
 
-            btn.addEventListener('click', function () {
-
-                var filter = btn.dataset.filter;
-                var visible = 0;
-
-                buttons.forEach(function (b) {
-                    b.classList.toggle('active', b === btn);
-                });
-
-                cards.forEach(function (card) {
-
-                    var show = filter === 'all' || card.dataset.state === filter;
-
-                    card.style.display = show ? '' : 'none';
-
-                    if (show) {
-                        visible++;
-                    }
-
-                });
-
-                emptyMsg.style.display = visible ? 'none' : 'block';
+                if (isDone) {
+                    done++;
+                }
 
             });
 
-        });
+            // آمار
+            document.getElementById('statAll').textContent = cards.length;
+            document.getElementById('statDone').textContent = done;
+            document.getElementById('statTodo').textContent = cards.length - done;
+            document.getElementById('tasksToolbar').hidden = false;
 
-    })();
-</script>
+            // فیلتر
+            var buttons = document.querySelectorAll('.filter-btn');
+            var emptyMsg = document.getElementById('filterEmpty');
+
+            buttons.forEach(function(btn) {
+
+                btn.addEventListener('click', function() {
+
+                    var filter = btn.dataset.filter;
+                    var visible = 0;
+
+                    buttons.forEach(function(b) {
+                        b.classList.toggle('active', b === btn);
+                    });
+
+                    cards.forEach(function(card) {
+
+                        var show = filter === 'all' || card.dataset.state === filter;
+
+                        card.style.display = show ? '' : 'none';
+
+                        if (show) {
+                            visible++;
+                        }
+
+                    });
+
+                    emptyMsg.style.display = visible ? 'none' : 'block';
+
+                });
+
+            });
+
+        })();
+    </script>
 
 </body>
+
 </html>
