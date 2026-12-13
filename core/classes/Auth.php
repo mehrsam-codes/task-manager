@@ -5,13 +5,24 @@ final class Auth
     {
         $sql = "INSERT INTO users (username, password) VALUES (?, ?)";
 
-        $stmt = $conn->prepare($sql);
+        if (strlen($password) >= 8) {
 
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+            $stmt = $conn->prepare($sql);
 
-        $stmt->bind_param("ss", $username, $hashedPassword);
+            if (!$stmt) {
+                return false;
+            }
 
-        return $stmt->execute();
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+            $stmt->bind_param("ss", $username, $hashedPassword);
+
+            return $stmt->execute();
+
+        } else {
+            return "رمز عبور باید حداقل 8 کاراکتر باشد";
+        }
+
     }
     public static function signIn($conn, $username, $password)
     {
