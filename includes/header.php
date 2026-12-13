@@ -345,7 +345,7 @@ $isLoggedIn = Auth::isLoggedIn();
             </li>
 
             <li>
-                <a href="/pages/payment.php">
+                <a href="/pages/pricing.php">
                     پرداخت
                 </a>
             </li>
