@@ -4,35 +4,53 @@ session_start();
 
 require_once __DIR__ . '/core/autoload.php';
 
-$isLoggedIn = Auth::isLoggedIn();
-
-if (!$isLoggedIn) {
+// 1. بررسی ورود کاربر
+if (!Auth::isLoggedIn()) {
     Url::redirect('/pages/login.php');
 }
 
+// 2. دریافت شناسه کاربر از Session
+$user_id = $_SESSION['user_id'] ?? null;
+
+if (!$user_id) {
+    Url::redirect('/pages/login.php');
+}
+
+// 3. اتصال به دیتابیس
 $dbhost = 'mysql';
 $dbname = 'task';
 
 $dbuser = getenv('DB_USERNAME');
 $dbpass = getenv('DB_PASSWORD');
 
-$db = DB::db_connection(
-        $dbhost,
-        $dbuser,
-        $dbpass,
-        $dbname
-);
+try {
 
-// 3. دریافت وظایف
-$result = DB::db_query_select($db, 'tasks');
+    $db = DB::db_connection(
+            $dbhost,
+            $dbuser,
+            $dbpass,
+            $dbname
+    );
 
+    // 4. دریافت تسک‌های کاربر
+    $tasks = Tasks::getTasks($db, $user_id);
+
+} catch (Throwable $e) {
+
+    error_log($e->getMessage());
+
+    $tasks = false;
+
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>مدیریت وظایف | کاربان</title>
@@ -40,54 +58,136 @@ $result = DB::db_query_select($db, 'tasks');
     <?php include __DIR__ . '/includes/bootstrap_link.php'; ?>
 
     <style>
-        h1 {
-            text-align: center;
-            font-size: 24px;
-            margin: 30px 0;
+
+        body {
+            background-color: #f8f9fa;
+            font-family: sans-serif;
         }
+
+        .page-title {
+            text-align: center;
+            font-size: 25px;
+            font-weight: bold;
+            margin: 35px 0;
+        }
+
+        .task-card {
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            border-radius: 12px;
+            background: white;
+        }
+
     </style>
+
 </head>
 
 <body>
 
+<!-- Header -->
 <?php include __DIR__ . '/includes/header.php'; ?>
 
-<div class="container mt-4">
 
-    <h1>مدیریت وظایف</h1>
+<main class="container mt-4">
 
-    <?php if ($result instanceof mysqli_result): ?>
+    <h1 class="page-title">
+        مدیریت وظایف
+    </h1>
 
-        <?php while ($row = mysqli_fetch_assoc($result)): ?>
 
-            <div class="card p-3 mb-3">
+    <!-- Tasks -->
+    <?php if ($tasks instanceof mysqli_result): ?>
 
-                <?php foreach ($row as $column => $value): ?>
+        <?php if (mysqli_num_rows($tasks) > 0): ?>
 
-                    <p>
-                        <strong>
-                            <?= htmlspecialchars($column, ENT_QUOTES, 'UTF-8') ?>:
-                        </strong>
+            <?php while ($row = mysqli_fetch_assoc($tasks)): ?>
 
-                        <?= htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8') ?>
-                    </p>
+                <div class="card task-card">
 
-                <?php endforeach; ?>
+                    <div class="card-body">
+
+                        <p class="card-text mb-2">
+                            <?= htmlspecialchars(
+                                    $row['body'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                            ) ?>
+                        </p>
+
+                        <small class="text-muted">
+                            تاریخ ایجاد:
+
+                            <?= htmlspecialchars(
+                                    $row['created_date'],
+                                    ENT_QUOTES,
+                                    'UTF-8'
+                            ) ?>
+                        </small>
+
+                        <div class="mt-3">
+
+                            <?php if ((int) $row['status'] === 1): ?>
+
+                                <span class="badge badge-success">
+                                        انجام‌شده
+                                    </span>
+
+                            <?php else: ?>
+
+                                <span class="badge badge-warning">
+                                        انجام‌نشده
+                                    </span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <?php endwhile; ?>
+            <a href="pages/add_task.php">اضافه کردن وظیفه</a>
+
+
+        <?php else: ?>
+
+            <div class="empty-state">
+
+                <h5>
+                    هنوز هیچ وظیفه‌ای ندارید!
+                </h5>
+
+                <p class="text-muted mb-0">
+                    اولین وظیفه خود را ایجاد کنید.
+                </p>
+                <a href="pages/add_task.php">اضافه کردن وظیفه</a>
 
             </div>
 
-        <?php endwhile; ?>
+        <?php endif; ?>
 
     <?php else: ?>
 
-        <div class="alert alert-danger">
+        <div class="alert alert-danger text-center">
+
             دریافت وظایف با مشکل مواجه شد.
+
         </div>
 
     <?php endif; ?>
 
-</div>
+</main>
 
+
+<!-- Bootstrap JS -->
 <?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
 
 </body>
