@@ -80,9 +80,14 @@ final class Auth
         }
     }
 
-    public static function signIn($conn, $username, $password)
-    {
-        $sql = "SELECT id, username, password FROM users WHERE username = ?";
+
+    public static function signIn(
+        mysqli $conn,
+        string $username,
+        string $password
+    ): bool {
+
+        $sql = "SELECT id, username, password FROM users WHERE username = ? LIMIT 1";
 
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $username);
@@ -90,6 +95,8 @@ final class Auth
 
         $result = $stmt->get_result();
         $user = $result->fetch_assoc();
+
+        $stmt->close();
 
         if (!$user) {
             return false;
@@ -99,17 +106,15 @@ final class Auth
             return false;
         }
 
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_start();
-        }
-
         session_regenerate_id(true);
 
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
+        $_SESSION['is_logged_in'] = true;
 
         return true;
     }
+
     public static function logout($conn){
         session_destroy();
     }
