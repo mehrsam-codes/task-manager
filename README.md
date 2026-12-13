@@ -40,7 +40,7 @@ Our mission is to create a clean, intuitive, and efficient platform that makes t
 <div align="center">
 
 
-<img src="images/logo.jpeg" alt="Karban Project Banner" width="100%">
+<img src="images/logo.png" alt="Karban Project Banner" width="100%">
 
 
 
