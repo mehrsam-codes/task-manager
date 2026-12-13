@@ -27,12 +27,11 @@ if (strlen($password) < 12) {
     Url::redirect('/signup.php');
     exit;
 }
-if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9]+$/', $password)) {
+if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9_@#$!%-]+$/', $password)) {
     $_SESSION['signup_error'] = 'رمز عبور باید شامل حروف کوچک، حداقل یک حرف بزرگ و یک عدد باشد.';
     Url::redirect('/pages/signup.php');
     exit;
 }
-
 try {
 
     $conn = DB::db_connection(
@@ -46,7 +45,7 @@ try {
 
     if ($result === true) {
 
-        $_SESSION['signup_success'] = 'ثبت‌نام با موفقیت انجام شد.';
+        $_SESSION['signup_success'] = ' ثبت‌نام با موفقیت انجام شد. لطفا وارد شوید !';
 
         Url::redirect('/pages/login.php');
         exit;
