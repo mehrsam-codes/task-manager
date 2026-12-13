@@ -67,61 +67,227 @@ unset($_SESSION['task_error']);
 
     <style>
 
+        :root {
+            --primary: #dc3545;
+            --primary-dark: #bd2636;
+            --primary-soft: #fff1f2;
+            --success: #239653;
+            --success-soft: #e8f8ef;
+            --warning: #b87a0c;
+            --warning-soft: #fff5df;
+            --text: #1f2330;
+            --text-muted: #8a8f9c;
+            --border: #ececf0;
+            --surface: #ffffff;
+            --bg: #f6f7fb;
+            --radius: 16px;
+            --shadow-sm: 0 2px 10px rgba(20, 24, 40, .04);
+            --shadow-md: 0 10px 28px rgba(20, 24, 40, .09);
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
-            background: #f7f8fa;
-            font-family: 'Vazirmatn', sans-serif;
-            color: #292929;
+            background: var(--bg);
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            color: var(--text);
+            line-height: 1.7;
         }
 
-        /* Page */
-
-        .page-title {
-            text-align: center;
-            font-size: 25px;
-            font-weight: 800;
-            margin: 35px 0;
-            color: #292929;
-        }
+        /* ---------- Layout ---------- */
 
         .tasks-container {
-            max-width: 1050px;
+            max-width: 860px;
             margin: 0 auto;
-            padding-bottom: 50px;
+            padding: 0 16px 70px;
         }
 
-        /* Alerts */
+        .page-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 40px 0 24px;
+        }
+
+        .page-title {
+            font-size: 26px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .page-subtitle {
+            margin: 2px 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ---------- Alerts ---------- */
 
         .task-alert {
-            max-width: 1050px;
-            margin: 20px auto;
-            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 20px;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 14px;
+            box-shadow: var(--shadow-sm);
+            animation: slideDown .35s ease both;
         }
 
-        /* Task Card */
+        .task-alert i {
+            font-size: 18px;
+        }
+
+        /* ---------- Stats ---------- */
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.all {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .stat-icon.done {
+            background: var(--success-soft);
+            color: var(--success);
+        }
+
+        .stat-icon.todo {
+            background: var(--warning-soft);
+            color: var(--warning);
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ---------- Filters ---------- */
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: #555;
+            font-family: inherit;
+            font-size: 13px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(220, 53, 69, .25);
+        }
+
+        .filter-empty {
+            display: none;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 30px 0;
+        }
+
+        /* ---------- Task Card ---------- */
 
         .task-card {
-            background: #fff;
-            border: 1px solid #eeeeee;
-            border-radius: 16px;
-            padding: 23px;
-            margin-bottom: 17px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, .035);
-            transition: all .25s ease;
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 24px 22px 22px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow .25s ease, transform .25s ease;
+            animation: fadeUp .45s ease both;
+            overflow: hidden;
+        }
+
+        .task-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 0;
+            width: 4px;
+            background: var(--warning-soft);
+            transition: background .2s;
+        }
+
+        .task-card.is-done::before {
+            background: var(--success);
+        }
+
+        .task-card.is-pending::before {
+            background: #f0b429;
         }
 
         .task-card:hover {
-            box-shadow: 0 8px 25px rgba(0, 0, 0, .065);
+            box-shadow: var(--shadow-md);
             transform: translateY(-2px);
         }
-
-        /* Task Header */
 
         .task-header {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 15px;
-            margin-bottom: 20px;
+            gap: 16px;
+            margin-bottom: 18px;
         }
 
         .task-info {
@@ -133,9 +299,15 @@ unset($_SESSION['task_error']);
             font-size: 16px;
             font-weight: 700;
             line-height: 1.9;
-            color: #292929;
-            margin: 0 0 10px;
+            color: var(--text);
+            margin: 0 0 8px;
             overflow-wrap: anywhere;
+        }
+
+        .task-card.is-done .task-title {
+            color: var(--text-muted);
+            text-decoration: line-through;
+            text-decoration-color: rgba(138, 143, 156, .6);
         }
 
         .task-date {
@@ -143,10 +315,13 @@ unset($_SESSION['task_error']);
             align-items: center;
             gap: 6px;
             font-size: 12px;
-            color: #999;
+            color: var(--text-muted);
+            background: #f5f6f9;
+            padding: 3px 10px;
+            border-radius: 999px;
         }
 
-        /* Status */
+        /* ---------- Status ---------- */
 
         .task-status {
             flex-shrink: 0;
@@ -156,23 +331,24 @@ unset($_SESSION['task_error']);
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 7px 12px;
-            border-radius: 20px;
+            padding: 6px 13px;
+            border-radius: 999px;
             font-size: 12px;
+            font-weight: 600;
             white-space: nowrap;
         }
 
         .status-completed {
-            background: #e8f8ef;
-            color: #239653;
+            background: var(--success-soft);
+            color: var(--success);
         }
 
         .status-pending {
-            background: #fff5df;
-            color: #bd851b;
+            background: var(--warning-soft);
+            color: var(--warning);
         }
 
-        /* Task Actions */
+        /* ---------- Actions ---------- */
 
         .task-actions {
             display: flex;
@@ -181,61 +357,76 @@ unset($_SESSION['task_error']);
             flex-wrap: wrap;
         }
 
+        .task-actions form {
+            margin: 0;
+        }
+
         .task-delete-btn,
         .task-edit-toggle {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 9px 15px;
-            border-radius: 9px;
+            padding: 9px 16px;
+            border-radius: 10px;
             font-family: inherit;
             font-size: 13px;
             cursor: pointer;
             transition: all .2s ease;
         }
 
-        /* Delete Button */
-
         .task-delete-btn {
             background: #fff;
-            border: 1px solid #f0c5ca;
-            color: #dc3545;
+            border: 1px solid #f3cdd1;
+            color: var(--primary);
         }
 
         .task-delete-btn:hover {
-            background: #dc3545;
+            background: var(--primary);
+            border-color: var(--primary);
             color: #fff;
         }
 
-        /* Edit Toggle */
-
         .task-edit-toggle {
-            background: #fff4f4;
-            border: 1px solid #f5d6d9;
-            color: #cf3546;
+            background: #f5f6f9;
+            border: 1px solid transparent;
+            color: #4a4f5c;
         }
 
         .task-edit-toggle:hover {
-            background: #dc3545;
-            border-color: #dc3545;
-            color: #fff;
+            background: #eceef4;
+            color: var(--text);
         }
 
-        .task-edit-toggle i {
+        .task-edit-toggle[aria-expanded="true"] {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .task-edit-toggle .chevron {
+            font-size: 11px;
             transition: transform .25s ease;
         }
 
-        .task-edit-toggle[aria-expanded="true"] i {
+        .task-edit-toggle[aria-expanded="true"] .chevron {
             transform: rotate(180deg);
         }
 
-        /* Edit Form */
+        .task-delete-btn:focus-visible,
+        .task-edit-toggle:focus-visible,
+        .task-save-btn:focus-visible,
+        .filter-btn:focus-visible,
+        .add-task-btn:focus-visible {
+            outline: 3px solid rgba(220, 53, 69, .3);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Edit Form ---------- */
 
         .task-edit-area {
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #f0f0f0;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border);
         }
 
         .edit-label {
@@ -243,72 +434,80 @@ unset($_SESSION['task_error']);
             font-size: 13px;
             font-weight: 700;
             color: #555;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .task-edit-input {
             display: block;
             width: 100%;
-            padding: 13px;
-            border: 1px solid #e5e5e5;
-            border-radius: 10px;
+            padding: 12px 14px;
+            background: #fafbfc;
+            border: 1px solid #e3e5ea;
+            border-radius: 12px;
             outline: none;
             resize: vertical;
+            min-height: 90px;
             font-family: inherit;
             font-size: 14px;
             line-height: 1.8;
-            transition: .2s;
+            transition: border-color .2s, box-shadow .2s, background .2s;
         }
 
         .task-edit-input:focus {
-            border-color: #dc3545;
-            box-shadow: 0 0 0 3px rgba(220, 53, 69, .08);
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(220, 53, 69, .08);
         }
 
         .task-save-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
             margin-top: 12px;
-            padding: 10px 18px;
+            padding: 10px 20px;
             border: none;
-            border-radius: 9px;
-            background: #dc3545;
+            border-radius: 10px;
+            background: var(--primary);
             color: #fff;
             font-family: inherit;
             font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
-            transition: .2s;
+            transition: all .2s;
         }
 
         .task-save-btn:hover {
-            background: #bd2635;
+            background: var(--primary-dark);
+            transform: translateY(-1px);
         }
 
-        /* Add Task Button */
+        /* ---------- Add Task Button ---------- */
 
         .add-task-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            padding: 13px 23px;
-            background: #dc3545;
+            gap: 8px;
+            padding: 12px 22px;
+            background: var(--primary);
             color: #fff !important;
-            border-radius: 10px;
+            border-radius: 12px;
             font-family: inherit;
             font-size: 14px;
             font-weight: 700;
             text-decoration: none !important;
-            box-shadow: 0 5px 14px rgba(220, 53, 69, .18);
+            box-shadow: 0 6px 16px rgba(220, 53, 69, .22);
             transition: all .25s ease;
         }
 
         .add-task-btn i {
-            font-size: 19px;
+            font-size: 18px;
         }
 
         .add-task-btn:hover {
-            background: #bd2636;
+            background: var(--primary-dark);
             transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(220, 53, 69, .25);
+            box-shadow: 0 10px 22px rgba(220, 53, 69, .3);
         }
 
         .add-task-btn:active {
@@ -316,64 +515,144 @@ unset($_SESSION['task_error']);
         }
 
         .add-task-wrapper {
-            margin-top: 25px;
+            margin-top: 28px;
             text-align: center;
         }
 
-        /* Empty State */
+        /* ---------- Empty / Error ---------- */
 
         .empty-state {
             text-align: center;
-            padding: 50px 20px;
-            border-radius: 16px;
-            background: #fff;
-            border: 1px solid #eee;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, .035);
+            padding: 60px 20px;
+            border-radius: 20px;
+            background: var(--surface);
+            border: 1px dashed #e0e2e8;
+            box-shadow: var(--shadow-sm);
         }
 
-        .empty-state i {
-            display: block;
-            font-size: 42px;
-            color: #dc3545;
-            margin-bottom: 15px;
+        .empty-state i.empty-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            font-size: 38px;
+            color: var(--primary);
+            margin-bottom: 18px;
         }
 
         .empty-state h5 {
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
 
         .empty-state p {
-            color: #999;
-            font-size: 13px;
-            margin-bottom: 22px;
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
         }
 
-        /* Responsive */
+        .db-error {
+            border: none;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ---------- Animations ---------- */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
+        /* ---------- Responsive ---------- */
 
         @media (max-width: 576px) {
 
+            .page-head {
+                margin: 26px 0 18px;
+            }
+
             .page-title {
                 font-size: 21px;
-                margin: 25px 0;
+            }
+
+            .page-head .add-task-btn {
+                width: 100%;
+            }
+
+            .stats-row {
+                gap: 8px;
+            }
+
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 6px;
+                padding: 12px 6px;
+            }
+
+            .stat-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 17px;
             }
 
             .task-card {
-                padding: 17px;
+                padding: 18px 16px;
             }
 
             .task-header {
-                flex-direction: column;
+                flex-direction: column-reverse;
+                gap: 10px;
             }
 
             .task-actions {
                 width: 100%;
             }
 
+            .task-actions form,
+            .task-edit-toggle {
+                flex: 1;
+            }
+
             .task-delete-btn,
             .task-edit-toggle {
-                padding: 9px 12px;
+                width: 100%;
+                padding: 10px 12px;
                 font-size: 12px;
+            }
+
+            .task-save-btn {
+                width: 100%;
+                justify-content: center;
             }
 
         }
@@ -391,9 +670,29 @@ unset($_SESSION['task_error']);
 <main class="container tasks-container">
 
     <!-- Page Title -->
-    <h1 class="page-title">
-        مدیریت وظایف
-    </h1>
+    <div class="page-head">
+
+        <div>
+
+            <h1 class="page-title">
+                مدیریت وظایف
+            </h1>
+
+            <p class="page-subtitle">
+                وظایف خود را مشاهده، ویرایش و مدیریت کنید.
+            </p>
+
+        </div>
+
+        <a href="pages/add_task.php" class="add-task-btn">
+
+            <i class="bi bi-plus-lg"></i>
+
+            <span>افزودن وظیفه جدید</span>
+
+        </a>
+
+    </div>
 
 
     <!-- Success Message -->
@@ -422,6 +721,46 @@ unset($_SESSION['task_error']);
         </div>
 
     <?php endif; ?>
+
+
+    <!-- Stats & Filters (فقط با جاوااسکریپت پر و نمایش داده می‌شوند) -->
+    <div id="tasksToolbar" hidden>
+
+        <div class="stats-row">
+
+            <div class="stat-card">
+                <div class="stat-icon all"><i class="bi bi-list-task"></i></div>
+                <div>
+                    <div class="stat-number" id="statAll">0</div>
+                    <div class="stat-label">همه وظایف</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon done"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="stat-number" id="statDone">0</div>
+                    <div class="stat-label">انجام‌شده</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon todo"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="stat-number" id="statTodo">0</div>
+                    <div class="stat-label">انجام‌نشده</div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="فیلتر وظایف">
+            <button type="button" class="filter-btn active" data-filter="all">همه</button>
+            <button type="button" class="filter-btn" data-filter="pending">انجام‌نشده</button>
+            <button type="button" class="filter-btn" data-filter="done">انجام‌شده</button>
+        </div>
+
+    </div>
 
 
     <!-- Tasks -->
@@ -539,7 +878,7 @@ unset($_SESSION['task_error']);
 
                             ویرایش تسک
 
-                            <i class="bi bi-chevron-down"></i>
+                            <i class="bi bi-chevron-down chevron"></i>
 
                         </button>
 
@@ -601,17 +940,8 @@ unset($_SESSION['task_error']);
             <?php endwhile; ?>
 
 
-            <!-- Add Task -->
-            <div class="add-task-wrapper">
-
-                <a href="pages/add_task.php" class="add-task-btn">
-
-                    <i class="bi bi-plus-lg"></i>
-
-                    <span>افزودن وظیفه جدید</span>
-
-                </a>
-
+            <div class="filter-empty" id="filterEmpty">
+                وظیفه‌ای با این فیلتر پیدا نشد.
             </div>
 
 
@@ -621,23 +951,15 @@ unset($_SESSION['task_error']);
             <!-- Empty State -->
             <div class="empty-state">
 
-                <i class="bi bi-clipboard-check"></i>
+                <i class="bi bi-clipboard-check empty-icon"></i>
 
                 <h5>
                     هنوز هیچ وظیفه‌ای ندارید!
                 </h5>
 
                 <p>
-                    اولین وظیفه خود را ایجاد کنید.
+                    با دکمه‌ی «افزودن وظیفه جدید» در بالای صفحه، اولین وظیفه خود را ایجاد کنید.
                 </p>
-
-                <a href="pages/add_task.php" class="add-task-btn">
-
-                    <i class="bi bi-plus-lg"></i>
-
-                    افزودن وظیفه جدید
-
-                </a>
 
             </div>
 
@@ -649,7 +971,7 @@ unset($_SESSION['task_error']);
 
 
         <!-- Database Error -->
-        <div class="alert alert-danger text-center">
+        <div class="alert alert-danger text-center db-error">
 
             دریافت وظایف با مشکل مواجه شد.
 
@@ -664,6 +986,74 @@ unset($_SESSION['task_error']);
 <!-- Bootstrap JS -->
 <?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
 
+
+<script>
+    (function () {
+
+        var cards = Array.prototype.slice.call(document.querySelectorAll('.task-card'));
+
+        if (!cards.length) {
+            return;
+        }
+
+        var done = 0;
+
+        // تعیین وضعیت هر کارت از روی بج وضعیت + انیمیشن پله‌ای
+        cards.forEach(function (card, i) {
+
+            var isDone = !!card.querySelector('.status-completed');
+
+            card.classList.add(isDone ? 'is-done' : 'is-pending');
+            card.dataset.state = isDone ? 'done' : 'pending';
+            card.style.animationDelay = Math.min(i * 50, 400) + 'ms';
+
+            if (isDone) {
+                done++;
+            }
+
+        });
+
+        // آمار
+        document.getElementById('statAll').textContent = cards.length;
+        document.getElementById('statDone').textContent = done;
+        document.getElementById('statTodo').textContent = cards.length - done;
+        document.getElementById('tasksToolbar').hidden = false;
+
+        // فیلتر
+        var buttons = document.querySelectorAll('.filter-btn');
+        var emptyMsg = document.getElementById('filterEmpty');
+
+        buttons.forEach(function (btn) {
+
+            btn.addEventListener('click', function () {
+
+                var filter = btn.dataset.filter;
+                var visible = 0;
+
+                buttons.forEach(function (b) {
+                    b.classList.toggle('active', b === btn);
+                });
+
+                cards.forEach(function (card) {
+
+                    var show = filter === 'all' || card.dataset.state === filter;
+
+                    card.style.display = show ? '' : 'none';
+
+                    if (show) {
+                        visible++;
+                    }
+
+                });
+
+                emptyMsg.style.display = visible ? 'none' : 'block';
+
+            });
+
+        });
+
+    })();
+</script>
 
 </body>
 </html>
