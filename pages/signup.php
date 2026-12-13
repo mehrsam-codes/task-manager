@@ -279,12 +279,12 @@ unset($_SESSION['signup_success']);
                         class="form-control"
                         id="password"
                         name="password"
-                        placeholder="حداقل ۸ کاراکتر"
+                        placeholder="حداقل ۱۲ کاراکتر"
                         required
-                        minlength="8"
+                        minlength="12"
+                        maxlength="1024"
                         autocomplete="new-password"
                 >
-
             </div>
 
             <button type="submit" class="signup-btn">
