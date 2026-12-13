@@ -22,9 +22,14 @@ if (mb_strlen($username) < 3 || mb_strlen($username) > 50) {
     exit;
 }
 
-if (strlen($password) < 8) {
-    $_SESSION['signup_error'] = 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
+if (strlen($password) < 12) {
+    $_SESSION['signup_error'] = 'رمز عبور باید حداقل 12 کاراکتر باشد.';
     Url::redirect('/signup.php');
+    exit;
+}
+if (!preg_match('/^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])[A-Za-z0-9]+$/', $password)) {
+    $_SESSION['signup_error'] = 'رمز عبور باید شامل حروف کوچک، حداقل یک حرف بزرگ و یک عدد باشد.';
+    Url::redirect('/pages/signup.php');
     exit;
 }
 
@@ -49,7 +54,7 @@ try {
 
     $_SESSION['signup_error'] = $result;
 
-    Url::redirect('/signup.php');
+    Url::redirect('/pages/signup.php');
     exit;
 
 } catch (Throwable $e) {
@@ -58,6 +63,6 @@ try {
 
     $_SESSION['signup_error'] = 'خطایی رخ داد. لطفاً دوباره تلاش کنید.';
 
-    Url::redirect('/signup.php');
+    Url::redirect('/pages/signup.php');
     exit;
 }
