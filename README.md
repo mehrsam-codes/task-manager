@@ -62,40 +62,7 @@ Our mission is to create a clean, intuitive, and efficient platform that makes t
 - JavaScript
 - Bootstrap 5
 
-## 📂 Project Structure
 
-```text
-TaskFlow/
-│
-├── core/
-│   ├── Classes/
-│   │   ├── DB.php
-│   │   ├── Auth.php
-│   │   └── Url.php
-│   │
-│   └── autoload.php
-│
-├── includes/
-│   ├── header.php
-│   ├── bootstrap_link.php
-│   └── bootstrap_js.php
-│
-├── pages/
-│   ├── login.php
-│   ├── signup.php
-│   ├── profile.php
-│   └── logout.php
-│
-├── assets/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── index.php
-├── .env.example
-├── composer.json
-└── README.md
-```
 
 ## ⚙️ Installation
 
