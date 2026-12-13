@@ -4,16 +4,17 @@ class Url
 {
     public static function redirect($path)
     {
-        $protocol = (
-            !empty($_SERVER["HTTPS"]) &&
-            $_SERVER["HTTPS"] !== "off"
-        ) ? "https" : "http";
+        if (
+            !is_string($path) ||
+            $path === '' ||
+            $path[0] !== '/' ||
+            str_starts_with($path, '//') ||
+            preg_match('/[\r\n]/', $path)
+        ) {
+            throw new InvalidArgumentException('Invalid redirect path.');
+        }
 
-        $host = $_SERVER["HTTP_HOST"];
-
-        $url = $protocol . "://" . $host  . $path;
-
-        header("Location: " . $url);
+        header('Location: ' . $path, true, 302);
         exit;
     }
 }
