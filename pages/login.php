@@ -1,4 +1,12 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$success = $_SESSION['signup_success'] ?? null;
+
+unset($_SESSION['signup_success']);
+
 ?>
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -11,7 +19,15 @@
     <?php include __DIR__ . '/../includes/bootstrap_link.php'; ?>
 </head>
 <body>
+<?php if ($success !== null): ?>
 
+    <div class="alert alert-success text-center">
+        <strong>ثبت‌نام موفق!</strong>
+        <br>
+        <?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?>
+    </div>
+
+<?php endif; ?>
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
