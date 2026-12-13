@@ -1,1082 +1,181 @@
 <?php
-
-session_start();
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../core/autoload.php';
 
-// این صفحه فعلاً فقط نمایشی است؛ منطق پرداخت را بعداً در بک‌اند اضافه کنید.
-// دکمه‌ها به pages/checkout.php?plan=... می‌روند (آدرس را متناسب با پروژه تغییر دهید).
+// ⚠️ قیمت‌ها و ویژگی‌ها نمونه‌اند؛ با پلن‌های واقعی کاربان جایگزین کنید.
+$plans = [
+    [
+        'name'     => 'رایگان',
+        'desc'     => 'برای شروع و استفاده شخصی',
+        'price'    => 'رایگان',
+        'unit'     => '',
+        'featured' => false,
+        'icon'     => 'M8 8c.828 0 1.5-.895 1.5-2S8.828 4 8 4s-1.5.895-1.5 2S7.172 8 8 8Zm3.953.81c-.195-3.388-.968-5.507-1.777-6.819C9.707 1.233 9.23.751 8.857.454a3.495 3.495 0 0 0-.463-.315A2.19 2.19 0 0 0 8.25.064.546.546 0 0 0 8 0a.549.549 0 0 0-.266.073 2.312 2.312 0 0 0-.142.08 3.67 3.67 0 0 0-.459.33c-.37.308-.844.803-1.31 1.57-.805 1.322-1.577 3.433-1.774 6.756l-1.497 1.826A2.5 2.5 0 0 0 2 12.202V15.5a.5.5 0 0 0 .9.3l1.125-1.5c.166-.222.42-.4.752-.57.214-.108.414-.192.625-.281l.198-.084c.7.428 1.55.635 2.4.635.85 0 1.7-.207 2.4-.635.067.03.132.056.196.083.213.09.413.174.627.282.332.17.586.348.752.57l1.125 1.5a.5.5 0 0 0 .9-.3v-3.298a2.5 2.5 0 0 0-.548-1.562L11.953 8.81Z',
+        'features' => ['تا ۲۰ وظیفه فعال', 'یک پروژه', 'دسترسی در موبایل و دسکتاپ'],
+    ],
+    [
+        'name'     => 'پایه',
+        'desc'     => 'برای کارهای روزمره',
+        'price'    => '۱۲۰٬۰۰۰',
+        'unit'     => 'تومان / ماه',
+        'featured' => false,
+        'icon'     => 'M9.5 2.672a.5.5 0 1 0 1 0V.843a.5.5 0 0 0-1 0v1.829Zm4.5.035A.5.5 0 0 0 13.293 2L12 3.293a.5.5 0 1 0 .707.707L14 2.707ZM7.293 4A.5.5 0 1 0 8 3.293L6.707 2A.5.5 0 0 0 6 2.707L7.293 4Zm-.621 2.5a.5.5 0 1 0 0-1H4.843a.5.5 0 1 0 0 1h1.829Zm8.485 0a.5.5 0 1 0 0-1h-1.829a.5.5 0 0 0 0 1h1.829ZM13.293 10A.5.5 0 1 0 14 9.293L12.707 8a.5.5 0 1 0-.707.707L13.293 10ZM9.5 11.157a.5.5 0 0 0 1 0V9.328a.5.5 0 0 0-1 0v1.829Zm1.854-5.097a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L8.646 5.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0l1.293-1.293Zm-3 3a.5.5 0 0 0 0-.706l-.708-.708a.5.5 0 0 0-.707 0L.646 13.94a.5.5 0 0 0 0 .707l.708.708a.5.5 0 0 0 .707 0L8.354 9.06Z',
+        'features' => ['وظایف نامحدود', 'تا ۱۰ پروژه', 'دسته‌بندی و اولویت‌بندی'],
+    ],
+    [
+        'name'     => 'حرفه‌ای',
+        'desc'     => 'برای کاربران جدی و تیم‌های کوچک',
+        'price'    => '۳۳۰٬۰۰۰',
+        'unit'     => 'تومان / ماه',
+        'featured' => true,
+        'icon'     => 'M14.763.075A.5.5 0 0 1 15 .5v15a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V14h-1v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V10a.5.5 0 0 1 .342-.474L6 7.64V4.5a.5.5 0 0 1 .276-.447l8-4a.5.5 0 0 1 .487.022ZM6 8.694 1 10.36V15h5V8.694ZM7 15h2v-1.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5V15h2V1.309l-7 3.5V15Z',
+        'features' => ['همه امکانات پلن پایه', 'پروژه نامحدود', 'پشتیبانی اولویت‌دار'],
+    ],
+    [
+        'name'     => 'سازمانی',
+        'desc'     => 'برای تیم‌ها و سازمان‌ها',
+        'price'    => '۵۲۰٬۰۰۰',
+        'unit'     => 'تومان / ماه',
+        'featured' => false,
+        'icon'     => 'M0 0h1v15h15v1H0V0Zm10 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V4.9l-3.613 4.417a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61L13.445 4H10.5a.5.5 0 0 1-.5-.5Z',
+        'features' => ['همه امکانات پلن حرفه‌ای', 'کاربران و تیم‌های نامحدود', 'پشتیبانی ۲۴ ساعته'],
+    ],
+];
 
 ?>
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>تعرفه‌ها و پرداخت | کاربان</title>
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>تعرفه‌ها | کاربان</title>
     <?php include __DIR__ . '/../includes/bootstrap_link.php'; ?>
 
     <style>
-
-        :root {
-            --primary: #dc3545;
-            --primary-dark: #bd2636;
-            --primary-soft: #fff1f2;
-            --success: #239653;
-            --text: #1f2330;
-            --text-muted: #8a8f9c;
-            --border: #ececf0;
-            --surface: #ffffff;
-            --bg: #f6f7fb;
-            --shadow-sm: 0 2px 10px rgba(20, 24, 40, .04);
-            --shadow-md: 0 14px 34px rgba(20, 24, 40, .10);
+        .pricing-card {
+            border: 1px solid var(--bs-border-color);
+            border-radius: 1.25rem;
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
         }
 
-        body {
-            background: var(--bg);
-            font-family: 'Vazirmatn', Tahoma, sans-serif;
-            color: var(--text);
-            line-height: 1.8;
-        }
-
-        .pricing-page {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 16px 80px;
-        }
-
-        /* ---------- Hero ---------- */
-
-        .hero {
-            display: grid;
-            grid-template-columns: 1.1fr .9fr;
-            align-items: center;
-            gap: 30px;
-            margin: 40px 0 50px;
-            padding: 40px;
-            border-radius: 26px;
-            background:
-                radial-gradient(circle at 15% 20%, rgba(255, 255, 255, .18), transparent 40%),
-                linear-gradient(135deg, #e5384a 0%, #b81f30 100%);
-            color: #fff;
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 20px 50px rgba(184, 31, 48, .28);
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(255, 255, 255, .18);
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-size: 12px;
-            margin-bottom: 14px;
-        }
-
-        .hero h1 {
-            font-size: 32px;
-            font-weight: 800;
-            line-height: 1.6;
-            margin: 0 0 12px;
-        }
-
-        .hero p {
-            font-size: 15px;
-            opacity: .92;
-            margin: 0 0 22px;
-            max-width: 460px;
-        }
-
-        .hero-points {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-            font-size: 13px;
-        }
-
-        .hero-points span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .hero-art svg {
-            width: 100%;
-            height: auto;
-            display: block;
-            filter: drop-shadow(0 18px 24px rgba(0, 0, 0, .18));
-            animation: float 5s ease-in-out infinite;
-        }
-
-        /* ---------- Billing toggle ---------- */
-
-        .billing-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            margin-bottom: 38px;
-            font-size: 14px;
-        }
-
-        .billing-toggle .label-active {
-            font-weight: 700;
-            color: var(--text);
-        }
-
-        .billing-toggle .label-idle {
-            color: var(--text-muted);
-        }
-
-        .switch {
-            position: relative;
-            width: 54px;
-            height: 30px;
-            border: none;
-            border-radius: 999px;
-            background: #d9dbe2;
-            cursor: pointer;
-            transition: background .25s;
-            padding: 0;
-        }
-
-        .switch::after {
-            content: "";
-            position: absolute;
-            top: 3px;
-            right: 3px;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            background: #fff;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, .2);
-            transition: transform .25s;
-        }
-
-        .switch.is-yearly {
-            background: var(--primary);
-        }
-
-        .switch.is-yearly::after {
-            transform: translateX(-24px);
-        }
-
-        .save-chip {
-            background: #e8f8ef;
-            color: var(--success);
-            font-size: 12px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 999px;
-        }
-
-        /* ---------- Plans ---------- */
-
-        .plans {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
-            align-items: stretch;
-        }
-
-        .plan-card {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 32px 28px 28px;
-            box-shadow: var(--shadow-sm);
-            transition: transform .25s ease, box-shadow .25s ease;
-        }
-
-        .plan-card:hover {
+        .pricing-card:hover {
             transform: translateY(-6px);
-            box-shadow: var(--shadow-md);
+            box-shadow: 0 1rem 2rem rgba(0, 0, 0, .08);
         }
 
-        .plan-card.featured {
-            border: 2px solid var(--primary);
-            box-shadow: 0 18px 44px rgba(220, 53, 69, .18);
-            transform: scale(1.03);
+        .pricing-card.is-featured {
+            border: 2px solid var(--bs-danger);
+            box-shadow: 0 1rem 2rem rgba(220, 53, 69, .12);
         }
 
-        .plan-card.featured:hover {
-            transform: scale(1.03) translateY(-6px);
+        .pricing-icon {
+            width: 64px;
+            height: 64px;
+            display: grid;
+            place-items: center;
+            margin-inline: auto;
+            border-radius: 18px;
+            background: rgba(220, 53, 69, .1);
+            color: var(--bs-danger);
         }
 
-        .popular-tag {
+        .pricing-badge {
             position: absolute;
-            top: -14px;
+            top: 0;
             left: 50%;
-            transform: translateX(-50%);
-            background: var(--primary);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 5px 18px;
-            border-radius: 999px;
+            transform: translate(-50%, -50%);
             white-space: nowrap;
-            box-shadow: 0 6px 14px rgba(220, 53, 69, .3);
         }
-
-        .plan-icon {
-            width: 54px;
-            height: 54px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 26px;
-            margin-bottom: 16px;
-            background: var(--primary-soft);
-            color: var(--primary);
-        }
-
-        .plan-card.featured .plan-icon {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .plan-name {
-            font-size: 20px;
-            font-weight: 800;
-            margin: 0 0 4px;
-        }
-
-        .plan-desc {
-            font-size: 13px;
-            color: var(--text-muted);
-            min-height: 46px;
-            margin: 0 0 18px;
-        }
-
-        .plan-price {
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-            margin-bottom: 4px;
-        }
-
-        .plan-price .amount {
-            font-size: 36px;
-            font-weight: 800;
-            line-height: 1.2;
-        }
-
-        .plan-price .unit {
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .plan-billing-note {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-            min-height: 20px;
-        }
-
-        .plan-btn {
-            display: block;
-            text-align: center;
-            padding: 13px 18px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 14px;
-            text-decoration: none !important;
-            border: 1.5px solid var(--primary);
-            color: var(--primary) !important;
-            background: #fff;
-            transition: all .22s ease;
-        }
-
-        .plan-btn:hover {
-            background: var(--primary-soft);
-        }
-
-        .plan-card.featured .plan-btn {
-            background: var(--primary);
-            color: #fff !important;
-            box-shadow: 0 8px 18px rgba(220, 53, 69, .28);
-        }
-
-        .plan-card.featured .plan-btn:hover {
-            background: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-
-        .plan-features {
-            list-style: none;
-            padding: 0;
-            margin: 24px 0 0;
-            border-top: 1px dashed var(--border);
-            padding-top: 20px;
-        }
-
-        .plan-features li {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 14px;
-            padding: 6px 0;
-        }
-
-        .plan-features i {
-            color: var(--success);
-            font-size: 17px;
-            margin-top: 2px;
-        }
-
-        .plan-features li.off {
-            color: #b4b8c2;
-        }
-
-        .plan-features li.off i {
-            color: #cfd2da;
-        }
-
-        .plan-features strong {
-            color: var(--primary);
-        }
-
-        /* ---------- Trust strip ---------- */
-
-        .trust {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin: 54px 0;
-        }
-
-        .trust-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 16px 18px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .trust-item i {
-            width: 42px;
-            height: 42px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 12px;
-            background: var(--primary-soft);
-            color: var(--primary);
-            font-size: 20px;
-        }
-
-        .trust-item b {
-            display: block;
-            font-size: 14px;
-        }
-
-        .trust-item span {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* ---------- Compare table ---------- */
-
-        .section-title {
-            text-align: center;
-            font-size: 22px;
-            font-weight: 800;
-            margin: 0 0 6px;
-        }
-
-        .section-sub {
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 13px;
-            margin-bottom: 26px;
-        }
-
-        .compare-wrap {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            box-shadow: var(--shadow-sm);
-            overflow-x: auto;
-        }
-
-        .compare {
-            width: 100%;
-            min-width: 560px;
-            border-collapse: collapse;
-            font-size: 14px;
-        }
-
-        .compare th,
-        .compare td {
-            padding: 15px 18px;
-            text-align: center;
-            border-bottom: 1px solid #f1f2f6;
-        }
-
-        .compare th:first-child,
-        .compare td:first-child {
-            text-align: right;
-            font-weight: 600;
-        }
-
-        .compare thead th {
-            background: #fafbfc;
-            font-weight: 800;
-        }
-
-        .compare tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .compare .yes {
-            color: var(--success);
-            font-size: 18px;
-        }
-
-        .compare .no {
-            color: #cfd2da;
-            font-size: 18px;
-        }
-
-        .compare .hl {
-            background: #fffafa;
-        }
-
-        /* ---------- Payment banner ---------- */
-
-        .pay-banner {
-            display: grid;
-            grid-template-columns: 1fr 260px;
-            align-items: center;
-            gap: 24px;
-            margin: 54px 0;
-            padding: 32px 36px;
-            border-radius: 22px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .pay-banner h3 {
-            font-size: 20px;
-            font-weight: 800;
-            margin: 0 0 8px;
-        }
-
-        .pay-banner p {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin: 0 0 16px;
-        }
-
-        .pay-methods {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .pay-methods span {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: #f5f6f9;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-        }
-
-        .pay-art svg {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-        /* ---------- FAQ ---------- */
-
-        .faq {
-            max-width: 760px;
-            margin: 0 auto;
-        }
-
-        .faq details {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            margin-bottom: 10px;
-            padding: 0 20px;
-            box-shadow: var(--shadow-sm);
-            transition: border-color .2s;
-        }
-
-        .faq details[open] {
-            border-color: #f1b9bf;
-        }
-
-        .faq summary {
-            list-style: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 16px 0;
-            font-weight: 700;
-            font-size: 15px;
-        }
-
-        .faq summary::-webkit-details-marker {
-            display: none;
-        }
-
-        .faq summary::after {
-            content: "+";
-            font-size: 22px;
-            line-height: 1;
-            color: var(--primary);
-            transition: transform .25s;
-        }
-
-        .faq details[open] summary::after {
-            transform: rotate(45deg);
-        }
-
-        .faq details p {
-            margin: 0;
-            padding: 0 0 18px;
-            font-size: 14px;
-            color: #555;
-        }
-
-        .plan-btn:focus-visible,
-        .switch:focus-visible,
-        .faq summary:focus-visible {
-            outline: 3px solid rgba(220, 53, 69, .3);
-            outline-offset: 2px;
-        }
-
-        /* ---------- Animations ---------- */
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .plan-card {
-            animation: fadeUp .5s ease both;
-        }
-
-        .plan-card:nth-child(2) { animation-delay: .08s; }
-        .plan-card:nth-child(3) { animation-delay: .16s; }
 
         @media (prefers-reduced-motion: reduce) {
-            * {
-                animation: none !important;
-                transition: none !important;
-            }
-        }
-
-        /* ---------- Responsive ---------- */
-
-        @media (max-width: 991px) {
-
-            .plans {
-                grid-template-columns: 1fr;
-                max-width: 440px;
-                margin: 0 auto;
+            .pricing-card {
+                transition: none;
             }
 
-            .plan-card.featured,
-            .plan-card.featured:hover {
+            .pricing-card:hover {
                 transform: none;
             }
-
-            .plan-card.featured {
-                order: -1;
-            }
-
-            .trust {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
         }
-
-        @media (max-width: 767px) {
-
-            .hero {
-                grid-template-columns: 1fr;
-                padding: 28px 22px;
-                margin-top: 24px;
-            }
-
-            .hero h1 {
-                font-size: 24px;
-            }
-
-            .hero-art {
-                max-width: 300px;
-                margin: 0 auto;
-            }
-
-            .pay-banner {
-                grid-template-columns: 1fr;
-                padding: 24px 20px;
-            }
-
-            .pay-art {
-                max-width: 220px;
-                margin: 0 auto;
-                order: -1;
-            }
-
-        }
-
-        @media (max-width: 480px) {
-
-            .trust {
-                grid-template-columns: 1fr;
-            }
-
-            .billing-toggle {
-                flex-wrap: wrap;
-            }
-
-        }
-
     </style>
-
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
 
-<!-- Header -->
-<?php include __DIR__ . '/../includes/header.php'; ?>
+    <?php include __DIR__ . '/../includes/header.php'; ?>
 
+    <main class="flex-grow-1">
+        <section class="py-5" aria-labelledby="pricing-title">
+            <div class="container">
 
+                <div class="row justify-content-center text-center mb-5">
+                    <div class="col-12 col-lg-8 col-xxl-7">
+                        <span class="badge rounded-pill bg-danger-subtle text-danger px-3 py-2 mb-3">تعرفه‌ها</span>
+                        <h1 id="pricing-title" class="display-6 fw-bold mb-3">پلن مناسب خودتان را انتخاب کنید</h1>
+                        <p class="lead text-secondary mb-0">
+                            از پلن رایگان شروع کنید و هر زمان که نیاز داشتید، به پلن بالاتر بروید.
+                        </p>
+                    </div>
+                </div>
 
-<main class="pricing-page">
+                <div class="row g-4 align-items-stretch">
+                    <?php foreach ($plans as $plan): ?>
+                        <div class="col-md-6 col-lg-3">
+                            <div class="pricing-card card h-100 text-center position-relative <?= $plan['featured'] ? 'is-featured' : '' ?>">
 
-    <!-- Hero -->
-    <section class="hero">
+                                <?php if ($plan['featured']): ?>
+                                    <span class="pricing-badge badge rounded-pill text-bg-danger px-3 py-2">محبوب‌ترین</span>
+                                <?php endif; ?>
 
-        <div>
+                                <div class="card-body d-flex flex-column p-4 py-5">
+                                    <div class="pricing-icon mb-3">
+                                        <svg width="32" height="32" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+                                            <path d="<?= $plan['icon'] ?>"></path>
+                                        </svg>
+                                    </div>
 
-            <span class="hero-badge">
-                <i class="bi bi-stars"></i>
-                طرح‌های کاربان
-            </span>
+                                    <h2 class="h5 fw-bold mb-1"><?= htmlspecialchars($plan['name']) ?></h2>
+                                    <p class="small text-secondary mb-3"><?= htmlspecialchars($plan['desc']) ?></p>
 
-            <h1>
-                کارهایتان را منظم‌تر کنید،<br>
-                با طرحی که به شما می‌خورد
-            </h1>
+                                    <div class="mb-4">
+                                        <span class="display-6 fw-bold"><?= htmlspecialchars($plan['price']) ?></span>
+                                        <?php if ($plan['unit']): ?>
+                                            <div class="small text-secondary"><?= htmlspecialchars($plan['unit']) ?></div>
+                                        <?php endif; ?>
+                                    </div>
 
-            <p>
-                با طرح رایگان شروع کنید و هر وقت نیاز داشتید به طرح‌های حرفه‌ای ارتقا دهید.
-                هیچ هزینه‌ی پنهانی وجود ندارد.
-            </p>
+                                    <ul class="list-unstyled text-start text-md-center mb-4 d-grid gap-2 small">
+                                        <?php foreach ($plan['features'] as $feature): ?>
+                                            <li class="d-flex align-items-center justify-content-center gap-2">
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" class="text-danger flex-shrink-0" aria-hidden="true" focusable="false">
+                                                    <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path>
+                                                </svg>
+                                                <?= htmlspecialchars($feature) ?>
+                                            </li>
+                                        <?php endforeach; ?>
+                                    </ul>
 
-            <div class="hero-points">
-                <span><i class="bi bi-check-circle-fill"></i> شروع رایگان</span>
-                <span><i class="bi bi-arrow-repeat"></i> لغو در هر زمان</span>
-                <span><i class="bi bi-shield-lock-fill"></i> پرداخت امن</span>
+                                    <a href="<?= $ctaHref ?>"
+                                        class="btn rounded-pill fw-semibold mt-auto <?= $plan['featured'] ? 'btn-danger' : 'btn-outline-dark' ?>">
+                                        شروع کنید
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+
             </div>
+        </section>
+    </main>
 
-        </div>
+    <?php include __DIR__ . '/../includes/footer.php'; ?>
 
-        <!-- Illustration: checklist -->
-        <div class="hero-art" aria-hidden="true">
+    <?php include __DIR__ . '/../includes/bootstrap_js.php'; ?>
 
-            <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg">
-
-                <circle cx="300" cy="50" r="30" fill="#fff" opacity=".14"/>
-                <circle cx="40" cy="250" r="22" fill="#fff" opacity=".14"/>
-                <circle cx="330" cy="240" r="9" fill="#fff" opacity=".3"/>
-
-                <rect x="60" y="30" width="240" height="250" rx="22" fill="#fff"/>
-                <rect x="60" y="30" width="240" height="56" rx="22" fill="#fff5f6"/>
-                <rect x="60" y="64" width="240" height="22" fill="#fff5f6"/>
-                <rect x="84" y="50" width="96" height="12" rx="6" fill="#dc3545"/>
-                <rect x="84" y="68" width="60" height="8" rx="4" fill="#f1b9bf"/>
-
-                <!-- row 1 (done) -->
-                <rect x="84" y="108" width="28" height="28" rx="9" fill="#239653"/>
-                <path d="M92 122l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                <rect x="124" y="114" width="130" height="10" rx="5" fill="#d9dbe2"/>
-                <rect x="124" y="128" width="80" height="8" rx="4" fill="#ececf0"/>
-
-                <!-- row 2 (done) -->
-                <rect x="84" y="152" width="28" height="28" rx="9" fill="#239653"/>
-                <path d="M92 166l5 5 9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                <rect x="124" y="158" width="110" height="10" rx="5" fill="#d9dbe2"/>
-                <rect x="124" y="172" width="90" height="8" rx="4" fill="#ececf0"/>
-
-                <!-- row 3 (todo) -->
-                <rect x="84" y="196" width="28" height="28" rx="9" fill="#fff" stroke="#dc3545" stroke-width="3"/>
-                <rect x="124" y="202" width="124" height="10" rx="5" fill="#f1b9bf"/>
-                <rect x="124" y="216" width="70" height="8" rx="4" fill="#fde3e6"/>
-
-                <!-- row 4 (todo) -->
-                <rect x="84" y="240" width="28" height="28" rx="9" fill="#fff" stroke="#dc3545" stroke-width="3" opacity=".5"/>
-                <rect x="124" y="246" width="100" height="10" rx="5" fill="#fde3e6"/>
-
-                <!-- badge -->
-                <g transform="translate(262 196)">
-                    <circle r="34" fill="#ffc83d"/>
-                    <circle r="26" fill="#ffd966"/>
-                    <path d="M0 -14l4.4 9 9.9 1.4-7.2 7 1.7 9.8L0 8.4l-8.8 4.8 1.7-9.8-7.2-7 9.9-1.4z" fill="#fff"/>
-                </g>
-
-            </svg>
-
-        </div>
-
-    </section>
-
-
-    <!-- Billing Toggle -->
-    <div class="billing-toggle">
-
-        <span class="label-active" id="lblMonthly">پرداخت ماهانه</span>
-
-        <button type="button" class="switch" id="billingSwitch" aria-label="تغییر دوره‌ی پرداخت" aria-pressed="false"></button>
-
-        <span class="label-idle" id="lblYearly">پرداخت سالانه</span>
-
-        <span class="save-chip">۲۰٪ تخفیف</span>
-
-    </div>
-
-
-    <!-- Plans -->
-    <section class="plans">
-
-        <!-- Free -->
-        <article class="plan-card">
-
-            <div class="plan-icon"><i class="bi bi-rocket-takeoff"></i></div>
-
-            <h2 class="plan-name">رایگان</h2>
-
-            <p class="plan-desc">برای شروع و استفاده‌ی شخصی، بدون هیچ هزینه‌ای.</p>
-
-            <div class="plan-price">
-                <span class="amount">رایگان</span>
-            </div>
-
-            <div class="plan-billing-note">برای همیشه</div>
-
-            <a href="pages/checkout.php?plan=free" class="plan-btn">شروع رایگان</a>
-
-            <ul class="plan-features">
-                <li><i class="bi bi-check-circle-fill"></i> حداکثر <strong>۵ تسک</strong></li>
-                <li><i class="bi bi-check-circle-fill"></i> ویرایش و حذف تسک</li>
-                <li><i class="bi bi-check-circle-fill"></i> وضعیت انجام‌شده / انجام‌نشده</li>
-                <li class="off"><i class="bi bi-x-circle-fill"></i> دسته‌بندی و برچسب</li>
-                <li class="off"><i class="bi bi-x-circle-fill"></i> یادآوری و اعلان</li>
-                <li class="off"><i class="bi bi-x-circle-fill"></i> پشتیبانی اختصاصی</li>
-            </ul>
-
-        </article>
-
-
-        <!-- Pro (featured) -->
-        <article class="plan-card featured">
-
-            <span class="popular-tag"><i class="bi bi-fire"></i> محبوب‌ترین</span>
-
-            <div class="plan-icon"><i class="bi bi-lightning-charge-fill"></i></div>
-
-            <h2 class="plan-name">حرفه‌ای</h2>
-
-            <p class="plan-desc">برای کسانی که هر روز با فهرست کارهای زیاد سر و کار دارند.</p>
-
-            <div class="plan-price">
-                <span class="amount" data-monthly="99000" data-yearly="79000">۹۹٬۰۰۰</span>
-                <span class="unit">تومان / ماه</span>
-            </div>
-
-            <div class="plan-billing-note" data-note>پرداخت ماهانه</div>
-
-            <a href="pages/checkout.php?plan=pro" class="plan-btn">خرید طرح حرفه‌ای</a>
-
-            <ul class="plan-features">
-                <li><i class="bi bi-check-circle-fill"></i> تا <strong>۱۰۰ تسک</strong></li>
-                <li><i class="bi bi-check-circle-fill"></i> ویرایش و حذف تسک</li>
-                <li><i class="bi bi-check-circle-fill"></i> دسته‌بندی و برچسب</li>
-                <li><i class="bi bi-check-circle-fill"></i> یادآوری و اعلان</li>
-                <li><i class="bi bi-check-circle-fill"></i> جست‌وجو و فیلتر پیشرفته</li>
-                <li class="off"><i class="bi bi-x-circle-fill"></i> پشتیبانی اختصاصی</li>
-            </ul>
-
-        </article>
-
-
-        <!-- Unlimited -->
-        <article class="plan-card">
-
-            <div class="plan-icon"><i class="bi bi-gem"></i></div>
-
-            <h2 class="plan-name">نامحدود</h2>
-
-            <p class="plan-desc">بدون هیچ محدودیتی؛ برای تیم‌ها و کاربران حرفه‌ای.</p>
-
-            <div class="plan-price">
-                <span class="amount" data-monthly="249000" data-yearly="199000">۲۴۹٬۰۰۰</span>
-                <span class="unit">تومان / ماه</span>
-            </div>
-
-            <div class="plan-billing-note" data-note>پرداخت ماهانه</div>
-
-            <a href="pages/checkout.php?plan=unlimited" class="plan-btn">خرید طرح نامحدود</a>
-
-            <ul class="plan-features">
-                <li><i class="bi bi-check-circle-fill"></i> <strong>تسک نامحدود</strong></li>
-                <li><i class="bi bi-check-circle-fill"></i> همه‌ی امکانات طرح حرفه‌ای</li>
-                <li><i class="bi bi-check-circle-fill"></i> خروجی گرفتن (Excel / PDF)</li>
-                <li><i class="bi bi-check-circle-fill"></i> پشتیبانی اختصاصی و سریع</li>
-                <li><i class="bi bi-check-circle-fill"></i> دسترسی زودهنگام به امکانات جدید</li>
-            </ul>
-
-        </article>
-
-    </section>
-
-
-    <!-- Trust -->
-    <section class="trust">
-
-        <div class="trust-item">
-            <i class="bi bi-shield-check"></i>
-            <div><b>پرداخت امن</b><span>درگاه معتبر بانکی</span></div>
-        </div>
-
-        <div class="trust-item">
-            <i class="bi bi-arrow-counterclockwise"></i>
-            <div><b>بازگشت وجه</b><span>تا ۷ روز اول</span></div>
-        </div>
-
-        <div class="trust-item">
-            <i class="bi bi-headset"></i>
-            <div><b>پشتیبانی</b><span>پاسخ‌گو در ساعات کاری</span></div>
-        </div>
-
-        <div class="trust-item">
-            <i class="bi bi-arrow-up-right-circle"></i>
-            <div><b>ارتقای آسان</b><span>هر زمان خواستید</span></div>
-        </div>
-
-    </section>
-
-
-    <!-- Compare -->
-    <section style="margin-bottom: 54px;">
-
-        <h2 class="section-title">مقایسه‌ی طرح‌ها</h2>
-        <p class="section-sub">همه‌ی امکانات را کنار هم ببینید.</p>
-
-        <div class="compare-wrap">
-
-            <table class="compare">
-
-                <thead>
-                <tr>
-                    <th>امکانات</th>
-                    <th>رایگان</th>
-                    <th class="hl">حرفه‌ای</th>
-                    <th>نامحدود</th>
-                </tr>
-                </thead>
-
-                <tbody>
-                <tr>
-                    <td>تعداد تسک</td>
-                    <td>۵</td>
-                    <td class="hl">۱۰۰</td>
-                    <td>نامحدود</td>
-                </tr>
-                <tr>
-                    <td>ویرایش و حذف</td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                    <td class="hl"><i class="bi bi-check-lg yes"></i></td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                </tr>
-                <tr>
-                    <td>دسته‌بندی و برچسب</td>
-                    <td><i class="bi bi-dash-lg no"></i></td>
-                    <td class="hl"><i class="bi bi-check-lg yes"></i></td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                </tr>
-                <tr>
-                    <td>یادآوری و اعلان</td>
-                    <td><i class="bi bi-dash-lg no"></i></td>
-                    <td class="hl"><i class="bi bi-check-lg yes"></i></td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                </tr>
-                <tr>
-                    <td>خروجی Excel / PDF</td>
-                    <td><i class="bi bi-dash-lg no"></i></td>
-                    <td class="hl"><i class="bi bi-dash-lg no"></i></td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                </tr>
-                <tr>
-                    <td>پشتیبانی اختصاصی</td>
-                    <td><i class="bi bi-dash-lg no"></i></td>
-                    <td class="hl"><i class="bi bi-dash-lg no"></i></td>
-                    <td><i class="bi bi-check-lg yes"></i></td>
-                </tr>
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
-
-    <!-- Payment banner -->
-    <section class="pay-banner">
-
-        <div>
-
-            <h3>پرداخت ساده و امن</h3>
-
-            <p>
-                پرداخت از طریق درگاه بانکی انجام می‌شود و اطلاعات کارت شما نزد ما ذخیره نمی‌شود.
-                بعد از پرداخت، طرح شما بلافاصله فعال می‌شود.
-            </p>
-
-            <div class="pay-methods">
-                <span><i class="bi bi-credit-card-2-front"></i> کارت‌های شتاب</span>
-                <span><i class="bi bi-lock-fill"></i> رمز پویا</span>
-                <span><i class="bi bi-receipt"></i> فاکتور رسمی</span>
-            </div>
-
-        </div>
-
-        <!-- Illustration: card + shield -->
-        <div class="pay-art" aria-hidden="true">
-
-            <svg viewBox="0 0 260 190" xmlns="http://www.w3.org/2000/svg">
-
-                <rect x="20" y="40" width="190" height="120" rx="16" fill="#dc3545" transform="rotate(-8 115 100)"/>
-                <rect x="20" y="40" width="190" height="120" rx="16" fill="#f26b78" transform="rotate(6 115 100)" opacity=".55"/>
-                <g transform="rotate(-8 115 100)">
-                    <rect x="40" y="62" width="34" height="26" rx="6" fill="#ffd966"/>
-                    <rect x="40" y="108" width="110" height="9" rx="4.5" fill="#fff" opacity=".85"/>
-                    <rect x="40" y="126" width="64" height="8" rx="4" fill="#fff" opacity=".55"/>
-                    <circle cx="182" cy="134" r="14" fill="#fff" opacity=".35"/>
-                    <circle cx="170" cy="134" r="14" fill="#fff" opacity=".55"/>
-                </g>
-
-                <g transform="translate(190 112)">
-                    <path d="M0 -44l38 14v28c0 24-16 40-38 50-22-10-38-26-38-50v-28z" fill="#239653"/>
-                    <path d="M-15 0l11 11 21-23" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-                </g>
-
-            </svg>
-
-        </div>
-
-    </section>
-
-
-    <!-- FAQ -->
-    <section>
-
-        <h2 class="section-title">سؤالات متداول</h2>
-        <p class="section-sub">پاسخ سؤال‌های رایج درباره‌ی طرح‌ها و پرداخت.</p>
-
-        <div class="faq">
-
-            <details>
-                <summary>در طرح رایگان چند تسک می‌توانم بسازم؟</summary>
-                <p>در طرح رایگان می‌توانید حداکثر ۵ تسک داشته باشید. با حذف یک تسک می‌توانید تسک جدید بسازید.</p>
-            </details>
-
-            <details>
-                <summary>آیا می‌توانم بعداً طرحم را تغییر دهم؟</summary>
-                <p>بله، هر زمان که بخواهید می‌توانید به طرح بالاتر ارتقا دهید یا طرح خود را لغو کنید.</p>
-            </details>
-
-            <details>
-                <summary>پرداخت چگونه انجام می‌شود؟</summary>
-                <p>پرداخت از طریق درگاه امن بانکی انجام می‌شود و پس از پرداخت موفق، طرح شما فوراً فعال می‌شود.</p>
-            </details>
-
-            <details>
-                <summary>اگر راضی نبودم می‌توانم وجه را پس بگیرم؟</summary>
-                <p>بله، تا ۷ روز پس از خرید می‌توانید درخواست بازگشت وجه بدهید.</p>
-            </details>
-
-        </div>
-
-    </section>
-
-</main>
-
-
-<!-- Bootstrap JS -->
-<?php include __DIR__ . '/../includes/bootstrap_js.php'; ?>
-
-
-<script>
-    (function () {
-
-        var toggle = document.getElementById('billingSwitch');
-        var lblMonthly = document.getElementById('lblMonthly');
-        var lblYearly = document.getElementById('lblYearly');
-        var amounts = document.querySelectorAll('.amount[data-monthly]');
-        var notes = document.querySelectorAll('[data-note]');
-
-        function fa(n) {
-            return Number(n).toLocaleString('fa-IR');
-        }
-
-        function render(yearly) {
-
-            toggle.classList.toggle('is-yearly', yearly);
-            toggle.setAttribute('aria-pressed', yearly ? 'true' : 'false');
-
-            lblMonthly.className = yearly ? 'label-idle' : 'label-active';
-            lblYearly.className = yearly ? 'label-active' : 'label-idle';
-
-            amounts.forEach(function (el) {
-                el.textContent = fa(yearly ? el.dataset.yearly : el.dataset.monthly);
-            });
-
-            notes.forEach(function (el) {
-                el.textContent = yearly ? 'پرداخت سالانه (۲۰٪ تخفیف)' : 'پرداخت ماهانه';
-            });
-
-        }
-
-        toggle.addEventListener('click', function () {
-            render(!toggle.classList.contains('is-yearly'));
-        });
-
-    })();
-</script>
 
 </body>
+
 </html>
