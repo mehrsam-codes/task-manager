@@ -1,15 +1,63 @@
 <?php
+session_start();
 require_once __DIR__ . '/../core/autoload.php';
-if ($_SERVER['REQUEST_METHOD'] == 'POST'){
-    $dbhost = 'mysql';
-    $dbname = 'task';
-    $dbuser = 'mehrsam';
-    $dbpass = 'mehrsam_10';
-    $conn = DB::db_connection($dbhost, $dbuser, $dbpass, $dbname);
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-    $signup = Auth::signup($conn ,$username, $password);
-    if ($signup === true) {
-        Url::redirect('/index.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    Url::redirect('/signup.php');
+    exit;
+}
+
+$username = trim($_POST['username'] ?? '');
+$password = $_POST['password'] ?? '';
+
+// Validation
+if ($username === '' || $password === '') {
+    $_SESSION['signup_error'] = 'تمام فیلدها الزامی هستند.';
+    Url::redirect('/signup.php');
+    exit;
+}
+
+if (mb_strlen($username) < 3 || mb_strlen($username) > 50) {
+    $_SESSION['signup_error'] = 'نام کاربری باید بین ۳ تا ۵۰ کاراکتر باشد.';
+    Url::redirect('/signup.php');
+    exit;
+}
+
+if (strlen($password) < 8) {
+    $_SESSION['signup_error'] = 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
+    Url::redirect('/signup.php');
+    exit;
+}
+
+try {
+
+    $conn = DB::db_connection(
+        'mysql',
+        'mehrsam',
+        'mehrsam_10',
+        'task'
+    );
+
+    $result = Auth::signup($conn, $username, $password);
+
+    if ($result === true) {
+
+        $_SESSION['signup_success'] = 'ثبت‌نام با موفقیت انجام شد.';
+
+        Url::redirect('/pages/login.php');
+        exit;
     }
+
+    $_SESSION['signup_error'] = $result;
+
+    Url::redirect('/signup.php');
+    exit;
+
+} catch (Throwable $e) {
+
+    error_log($e->getMessage());
+
+    $_SESSION['signup_error'] = 'خطایی رخ داد. لطفاً دوباره تلاش کنید.';
+
+    Url::redirect('/signup.php');
+    exit;
 }
