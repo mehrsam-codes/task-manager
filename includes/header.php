@@ -324,7 +324,7 @@ $isLoggedIn = Auth::isLoggedIn();
         <!-- Logo -->
         <a href="/index.php" class="brand">
             <img
-                    src="/images/Gemini_Generated_Image_8y8tr58y8tr58y8t.jpeg"
+                    src="/images/logo.jpeg"
                     alt="لوگوی سایت"
             >
         </a>
