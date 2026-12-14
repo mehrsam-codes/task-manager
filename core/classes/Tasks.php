@@ -46,6 +46,7 @@ final  class Tasks
         return mysqli_stmt_execute($stmt);
     }
 
+
     public static function complete_task($conn, $task_id, $user_id)
     {
         $status = 1;
@@ -78,5 +79,6 @@ final  class Tasks
 
         return $result && $affectedRows === 1;
     }
+
 
 }
