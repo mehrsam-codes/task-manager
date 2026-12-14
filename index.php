@@ -819,52 +819,44 @@ unset($_SESSION['task_error']);
                     <div
                             class="collapse task-edit-area"
                             id="editTask<?= $taskId ?>">
+                        <?php if ((int) $row['status'] === 0): ?>
 
-                        <form
-                                action="pages/edit.php"
-                                method="POST">
+                            <form action="pages/edit.php" method="POST">
 
-                            <input
-                                    type="hidden"
-                                    name="csrf_token"
-                                    value="<?= htmlspecialchars(
-                                            $csrf_token,
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                    ) ?>"
-                            >
+                                <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
+                                >
 
-                            <input
-                                    type="hidden"
-                                    name="task_id"
-                                    value="<?= $taskId ?>"
-                            >
+                                <input
+                                        type="hidden"
+                                        name="task_id"
+                                        value="<?= $taskId ?>"
+                                >
 
-                            <label class="edit-label">
-                                ویرایش توضیحات تسک
-                            </label>
+                                <label class="edit-label">
+                                    ویرایش توضیحات تسک
+                                </label>
 
-                            <textarea
-                                    name="body"
-                                    class="task-edit-input"
-                                    rows="3"
-                                    required><?= htmlspecialchars(
-                                        $row['body'],
-                                        ENT_QUOTES,
-                                        'UTF-8'
-                                ) ?></textarea>
+                                <textarea
+                                        name="body"
+                                        class="task-edit-input"
+                                        rows="3"
+                                        required><?= htmlspecialchars($row['body'], ENT_QUOTES, 'UTF-8') ?></textarea>
 
-                            <button
-                                    type="submit"
-                                    class="task-save-btn">
+                                <button type="submit" class="task-save-btn">
+                                    <i class="bi bi-check2"></i>
+                                    ذخیره تغییرات
+                                </button>
 
-                                <i class="bi bi-check2"></i>
-                                ذخیره تغییرات
+                            </form>
 
-                            </button>
+                        <?php else: ?>
 
-                        </form>
+                            <span>وقتی تسک انجام شده است نمی‌توانی تغییرش بدهی!</span>
 
+                        <?php endif; ?>
                     </div>
 
                 </div>
