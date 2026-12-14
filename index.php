@@ -48,6 +48,17 @@ $taskError = $_SESSION['task_error'] ?? null;
 unset($_SESSION['task_success']);
 unset($_SESSION['task_error']);
 
+if (isset($_POST['complete_task'])) {
+
+    $task_id = (int) $_POST['task_id'];
+    $user_id = $_SESSION['user_id'];
+
+    Task::complete_task($db, $task_id, $user_id);
+
+    header('Location: tasks.php');
+    exit;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -909,7 +920,13 @@ unset($_SESSION['task_error']);
                                                     'UTF-8'
                                                 ) ?></textarea>
 
+                                <form method="POST">
+                                    <input type="hidden" name="task_id" value="<?= $task['id'] ?>">
 
+                                    <button type="submit" name="complete_task">
+                                        انجام شد ✓
+                                    </button>
+                                </form>
                                 <button
                                     type="submit"
                                     class="task-save-btn">

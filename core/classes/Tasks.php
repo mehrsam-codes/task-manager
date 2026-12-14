@@ -45,4 +45,24 @@ final  class Tasks
 
         return mysqli_stmt_execute($stmt);
     }
+    public static function complete_task($conn, $task_id, $user_id)
+    {
+        $status = 1;
+
+        $sql = 'UPDATE tasks SET status = ? WHERE id = ? AND user_id = ?';
+
+        $stmt = mysqli_prepare($conn, $sql);
+
+        if (!$stmt) {
+            return false;
+        }
+
+        mysqli_stmt_bind_param($stmt, "iii", $status, $task_id, $user_id);
+
+        $result = mysqli_stmt_execute($stmt);
+
+        mysqli_stmt_close($stmt);
+
+        return $result;
+    }
 }
