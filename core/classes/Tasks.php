@@ -45,11 +45,17 @@ final  class Tasks
 
         return mysqli_stmt_execute($stmt);
     }
+
+
     public static function complete_task($conn, $task_id, $user_id)
     {
         $status = 1;
 
-        $sql = 'UPDATE tasks SET status = ? WHERE id = ? AND user_id = ?';
+        $sql = 'UPDATE tasks
+            SET status = ?
+            WHERE id = ?
+            AND user_id = ?
+            AND status != 1';
 
         $stmt = mysqli_prepare($conn, $sql);
 
@@ -57,12 +63,22 @@ final  class Tasks
             return false;
         }
 
-        mysqli_stmt_bind_param($stmt, "iii", $status, $task_id, $user_id);
+        mysqli_stmt_bind_param(
+            $stmt,
+            'iii',
+            $status,
+            $task_id,
+            $user_id
+        );
 
         $result = mysqli_stmt_execute($stmt);
 
+        $affectedRows = mysqli_stmt_affected_rows($stmt);
+
         mysqli_stmt_close($stmt);
 
-        return $result;
+        return $result && $affectedRows === 1;
     }
+
+
 }
