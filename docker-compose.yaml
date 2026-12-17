@@ -3,7 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: task-manager-app
+    container_name: karban-app
     ports:
       - "8080:80"
     volumes:
@@ -17,7 +17,7 @@ services:
 
   mysql:
     image: mysql:8.4
-    container_name: task-manager-db
+    container_name: karban-db
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
@@ -28,14 +28,25 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-p${DB_ROOT_PASSWORD}",
+        ]
       interval: 5s
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: task-manager-phpmyadmin
+    container_name: karban-phpmyadmin
     restart: unless-stopped
     ports:
       - "8081:80"
@@ -44,5 +55,6 @@ services:
       PMA_PORT: 3306
     depends_on:
       - mysql
+
 volumes:
   mysql_data:
