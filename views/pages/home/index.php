@@ -1,8 +1,6 @@
 <?php
 
-session_start();
 
-require_once __DIR__ . '/core/autoload.php';
 
 if (!Auth::isLoggedIn()) {
     Url::redirect('/pages/login.php');
@@ -30,10 +28,10 @@ $dbpass = getenv('DB_PASSWORD');
 
 try {
     $db = DB::db_connection(
-            $dbhost,
-            $dbuser,
-            $dbpass,
-            $dbname
+        $dbhost,
+        $dbuser,
+        $dbpass,
+        $dbname
     );
 } catch (Throwable $e) {
 
@@ -43,23 +41,23 @@ try {
 }
 
 if (
-        $_SERVER['REQUEST_METHOD'] === 'POST' &&
-        isset($_POST['complete_task'])
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['complete_task'])
 ) {
 
     $submittedToken = $_POST['csrf_token'] ?? '';
 
     if (
-            !is_string($submittedToken) ||
-            !hash_equals($csrf_token, $submittedToken)
+        !is_string($submittedToken) ||
+        !hash_equals($csrf_token, $submittedToken)
     ) {
         $_SESSION['task_error'] = 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.';
     } else {
 
         $task_id = filter_input(
-                INPUT_POST,
-                'task_id',
-                FILTER_VALIDATE_INT
+            INPUT_POST,
+            'task_id',
+            FILTER_VALIDATE_INT
         );
 
         if (!$db || !$task_id || $task_id <= 0) {
@@ -67,9 +65,9 @@ if (
         } else {
             try {
                 $result = Tasks::complete_task(
-                        $db,
-                        $task_id,
-                        $user_id
+                    $db,
+                    $task_id,
+                    $user_id
                 );
 
                 if ($result) {
@@ -77,7 +75,6 @@ if (
                 } else {
                     $_SESSION['task_error'] = 'تکمیل وظیفه انجام نشد.';
                 }
-
             } catch (Throwable $e) {
                 error_log($e->getMessage());
                 $_SESSION['task_error'] = 'خطایی هنگام تکمیل وظیفه رخ داد.';
@@ -91,9 +88,8 @@ if (
 
 try {
     $tasks = $db
-            ? Tasks::getTasks($db, $user_id)
-            : false;
-
+        ? Tasks::getTasks($db, $user_id)
+        : false;
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $tasks = false;
@@ -568,239 +564,235 @@ unset($_SESSION['task_error']);
 
 <body>
 
-<?php include __DIR__ . '/includes/header.php'; ?>
+    <?php include __DIR__ . '/includes/header.php'; ?>
 
-<main class="container tasks-container">
+    <main class="container tasks-container">
 
-    <div class="page-head">
+        <div class="page-head">
 
-        <div>
-            <h1 class="page-title">مدیریت وظایف</h1>
+            <div>
+                <h1 class="page-title">مدیریت وظایف</h1>
 
-            <p class="page-subtitle">
-                وظایف خود را مشاهده، ویرایش و مدیریت کنید.
-            </p>
+                <p class="page-subtitle">
+                    وظایف خود را مشاهده، ویرایش و مدیریت کنید.
+                </p>
+            </div>
+
+            <a href="pages/add_task.php" class="add-task-btn">
+                <i class="bi bi-plus-lg"></i>
+                افزودن وظیفه جدید
+            </a>
+
         </div>
 
-        <a href="pages/add_task.php" class="add-task-btn">
-            <i class="bi bi-plus-lg"></i>
-            افزودن وظیفه جدید
-        </a>
+        <?php if ($taskSuccess): ?>
+            <div class="alert alert-success task-alert">
+                <i class="bi bi-check-circle-fill"></i>
+                <?= htmlspecialchars($taskSuccess, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
-    </div>
+        <?php if ($taskError): ?>
+            <div class="alert alert-danger task-alert">
+                <i class="bi bi-exclamation-circle-fill"></i>
+                <?= htmlspecialchars($taskError, ENT_QUOTES, 'UTF-8') ?>
+            </div>
+        <?php endif; ?>
 
-    <?php if ($taskSuccess): ?>
-        <div class="alert alert-success task-alert">
-            <i class="bi bi-check-circle-fill"></i>
-            <?= htmlspecialchars($taskSuccess, ENT_QUOTES, 'UTF-8') ?>
-        </div>
-    <?php endif; ?>
+        <?php if ($tasks instanceof mysqli_result): ?>
 
-    <?php if ($taskError): ?>
-        <div class="alert alert-danger task-alert">
-            <i class="bi bi-exclamation-circle-fill"></i>
-            <?= htmlspecialchars($taskError, ENT_QUOTES, 'UTF-8') ?>
-        </div>
-    <?php endif; ?>
+            <?php
+            $allTasks = [];
+            $total = 0;
+            $completed = 0;
+            $pending = 0;
 
-    <?php if ($tasks instanceof mysqli_result): ?>
+            while ($item = mysqli_fetch_assoc($tasks)) {
+                $allTasks[] = $item;
+                $total++;
 
-        <?php
-        $allTasks = [];
-        $total = 0;
-        $completed = 0;
-        $pending = 0;
-
-        while ($item = mysqli_fetch_assoc($tasks)) {
-            $allTasks[] = $item;
-            $total++;
-
-            if ((int) $item['status'] === 1) {
-                $completed++;
-            } else {
-                $pending++;
+                if ((int) $item['status'] === 1) {
+                    $completed++;
+                } else {
+                    $pending++;
+                }
             }
-        }
-        ?>
+            ?>
 
-        <div class="stats-row">
+            <div class="stats-row">
 
-            <div class="stat-card">
-                <div class="stat-icon all">
-                    <i class="bi bi-list-task"></i>
+                <div class="stat-card">
+                    <div class="stat-icon all">
+                        <i class="bi bi-list-task"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number"><?= $total ?></div>
+                        <div class="stat-label">همه وظایف</div>
+                    </div>
                 </div>
-                <div>
-                    <div class="stat-number"><?= $total ?></div>
-                    <div class="stat-label">همه وظایف</div>
+
+                <div class="stat-card">
+                    <div class="stat-icon done">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number"><?= $completed ?></div>
+                        <div class="stat-label">انجام‌شده</div>
+                    </div>
                 </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon todo">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <div>
+                        <div class="stat-number"><?= $pending ?></div>
+                        <div class="stat-label">انجام‌نشده</div>
+                    </div>
+                </div>
+
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon done">
-                    <i class="bi bi-check2-circle"></i>
-                </div>
-                <div>
-                    <div class="stat-number"><?= $completed ?></div>
-                    <div class="stat-label">انجام‌شده</div>
-                </div>
+            <div class="filter-bar">
+                <button type="button" class="filter-btn active" data-filter="all">
+                    همه
+                </button>
+
+                <button type="button" class="filter-btn" data-filter="pending">
+                    انجام‌نشده
+                </button>
+
+                <button type="button" class="filter-btn" data-filter="done">
+                    انجام‌شده
+                </button>
             </div>
 
-            <div class="stat-card">
-                <div class="stat-icon todo">
-                    <i class="bi bi-hourglass-split"></i>
-                </div>
-                <div>
-                    <div class="stat-number"><?= $pending ?></div>
-                    <div class="stat-label">انجام‌نشده</div>
-                </div>
-            </div>
+            <?php if ($total > 0): ?>
 
-        </div>
+                <?php foreach ($allTasks as $row): ?>
 
-        <div class="filter-bar">
-            <button type="button" class="filter-btn active" data-filter="all">
-                همه
-            </button>
+                    <?php
+                    $isDone = (int) $row['status'] === 1;
+                    $taskId = (int) $row['id'];
+                    ?>
 
-            <button type="button" class="filter-btn" data-filter="pending">
-                انجام‌نشده
-            </button>
+                    <div class="task-card <?= $isDone ? 'is-done' : 'is-pending' ?>"
+                        data-status="<?= $isDone ? 'done' : 'pending' ?>">
 
-            <button type="button" class="filter-btn" data-filter="done">
-                انجام‌شده
-            </button>
-        </div>
+                        <div class="task-header">
 
-        <?php if ($total > 0): ?>
+                            <div class="task-info">
 
-            <?php foreach ($allTasks as $row): ?>
-
-                <?php
-                $isDone = (int) $row['status'] === 1;
-                $taskId = (int) $row['id'];
-                ?>
-
-                <div class="task-card <?= $isDone ? 'is-done' : 'is-pending' ?>"
-                     data-status="<?= $isDone ? 'done' : 'pending' ?>">
-
-                    <div class="task-header">
-
-                        <div class="task-info">
-
-                            <h5 class="task-title">
-                                <?= htmlspecialchars(
+                                <h5 class="task-title">
+                                    <?= htmlspecialchars(
                                         $row['body'],
                                         ENT_QUOTES,
                                         'UTF-8'
-                                ) ?>
-                            </h5>
+                                    ) ?>
+                                </h5>
 
-                            <span class="task-date">
-                                <i class="bi bi-calendar3"></i>
+                                <span class="task-date">
+                                    <i class="bi bi-calendar3"></i>
 
-                                تاریخ ایجاد:
+                                    تاریخ ایجاد:
 
-                                <?= htmlspecialchars(
+                                    <?= htmlspecialchars(
                                         $row['created_date'],
                                         ENT_QUOTES,
                                         'UTF-8'
-                                ) ?>
-                            </span>
+                                    ) ?>
+                                </span>
+
+                            </div>
+
+                            <div class="task-status">
+
+                                <?php if ($isDone): ?>
+
+                                    <span class="status-badge status-completed">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        انجام‌شده
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="status-badge status-pending">
+                                        <i class="bi bi-clock"></i>
+                                        انجام‌نشده
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </div>
 
                         </div>
 
-                        <div class="task-status">
+                        <div class="task-actions">
 
-                            <?php if ($isDone): ?>
+                            <?php if (!$isDone): ?>
 
-                                <span class="status-badge status-completed">
-                                    <i class="bi bi-check-circle-fill"></i>
-                                    انجام‌شده
-                                </span>
+                                <form method="POST" action="index.php">
 
-                            <?php else: ?>
-
-                                <span class="status-badge status-pending">
-                                    <i class="bi bi-clock"></i>
-                                    انجام‌نشده
-                                </span>
-
-                            <?php endif; ?>
-
-                        </div>
-
-                    </div>
-
-                    <div class="task-actions">
-
-                        <?php if (!$isDone): ?>
-
-                            <form method="POST" action="index.php">
-
-                                <input
+                                    <input
                                         type="hidden"
                                         name="csrf_token"
                                         value="<?= htmlspecialchars(
-                                                $csrf_token,
-                                                ENT_QUOTES,
-                                                'UTF-8'
-                                        ) ?>"
-                                >
+                                                    $csrf_token,
+                                                    ENT_QUOTES,
+                                                    'UTF-8'
+                                                ) ?>">
 
-                                <input
+                                    <input
                                         type="hidden"
                                         name="task_id"
-                                        value="<?= $taskId ?>"
-                                >
+                                        value="<?= $taskId ?>">
 
-                                <button
+                                    <button
                                         type="submit"
                                         name="complete_task"
                                         value="1"
                                         class="task-complete-btn">
 
-                                    <i class="bi bi-check-circle"></i>
-                                    انجام شد
+                                        <i class="bi bi-check-circle"></i>
+                                        انجام شد
+
+                                    </button>
+
+                                </form>
+
+                            <?php endif; ?>
+
+                            <form
+                                action="pages/delete.php"
+                                method="POST"
+                                onsubmit="return confirm('از حذف این تسک مطمئنی؟');">
+
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars(
+                                                $csrf_token,
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>">
+
+                                <input
+                                    type="hidden"
+                                    name="task_id"
+                                    value="<?= $taskId ?>">
+
+                                <button
+                                    type="submit"
+                                    class="task-delete-btn">
+
+                                    <i class="bi bi-trash3"></i>
+                                    حذف تسک
 
                                 </button>
 
                             </form>
 
-                        <?php endif; ?>
-
-                        <form
-                                action="pages/delete.php"
-                                method="POST"
-                                onsubmit="return confirm('از حذف این تسک مطمئنی؟');">
-
-                            <input
-                                    type="hidden"
-                                    name="csrf_token"
-                                    value="<?= htmlspecialchars(
-                                            $csrf_token,
-                                            ENT_QUOTES,
-                                            'UTF-8'
-                                    ) ?>"
-                            >
-
-                            <input
-                                    type="hidden"
-                                    name="task_id"
-                                    value="<?= $taskId ?>"
-                            >
-
                             <button
-                                    type="submit"
-                                    class="task-delete-btn">
-
-                                <i class="bi bi-trash3"></i>
-                                حذف تسک
-
-                            </button>
-
-                        </form>
-
-                        <button
                                 type="button"
                                 class="task-edit-toggle"
                                 data-bs-toggle="collapse"
@@ -808,147 +800,146 @@ unset($_SESSION['task_error']);
                                 aria-expanded="false"
                                 aria-controls="editTask<?= $taskId ?>">
 
-                            <i class="bi bi-pencil-square"></i>
-                            ویرایش تسک
-                            <i class="bi bi-chevron-down"></i>
+                                <i class="bi bi-pencil-square"></i>
+                                ویرایش تسک
+                                <i class="bi bi-chevron-down"></i>
 
-                        </button>
+                            </button>
 
-                    </div>
+                        </div>
 
-                    <div
+                        <div
                             class="collapse task-edit-area"
                             id="editTask<?= $taskId ?>">
-                        <?php if ((int) $row['status'] === 0): ?>
+                            <?php if ((int) $row['status'] === 0): ?>
 
-                            <form action="pages/edit.php" method="POST">
+                                <form action="pages/edit.php" method="POST">
 
-                                <input
+                                    <input
                                         type="hidden"
                                         name="csrf_token"
-                                        value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>"
-                                >
+                                        value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
 
-                                <input
+                                    <input
                                         type="hidden"
                                         name="task_id"
-                                        value="<?= $taskId ?>"
-                                >
+                                        value="<?= $taskId ?>">
 
-                                <label class="edit-label">
-                                    ویرایش توضیحات تسک
-                                </label>
+                                    <label class="edit-label">
+                                        ویرایش توضیحات تسک
+                                    </label>
 
-                                <textarea
+                                    <textarea
                                         name="body"
                                         class="task-edit-input"
                                         rows="3"
                                         required><?= htmlspecialchars($row['body'], ENT_QUOTES, 'UTF-8') ?></textarea>
 
-                                <button type="submit" class="task-save-btn">
-                                    <i class="bi bi-check2"></i>
-                                    ذخیره تغییرات
-                                </button>
+                                    <button type="submit" class="task-save-btn">
+                                        <i class="bi bi-check2"></i>
+                                        ذخیره تغییرات
+                                    </button>
 
-                            </form>
+                                </form>
 
-                        <?php else: ?>
+                            <?php else: ?>
 
-                            <span>وقتی تسک انجام شده است نمی‌توانی تغییرش بدهی!</span>
+                                <span>وقتی تسک انجام شده است نمی‌توانی تغییرش بدهی!</span>
 
-                        <?php endif; ?>
+                            <?php endif; ?>
+                        </div>
+
                     </div>
+
+                <?php endforeach; ?>
+
+                <div class="filter-empty" id="filterEmpty">
+                    وظیفه‌ای با این فیلتر پیدا نشد.
+                </div>
+
+            <?php else: ?>
+
+                <div class="empty-state">
+
+                    <i class="bi bi-clipboard-check"></i>
+
+                    <h5>هنوز هیچ وظیفه‌ای ندارید!</h5>
+
+                    <p>
+                        با دکمه افزودن وظیفه جدید، اولین وظیفه خود را ایجاد کنید.
+                    </p>
 
                 </div>
 
-            <?php endforeach; ?>
-
-            <div class="filter-empty" id="filterEmpty">
-                وظیفه‌ای با این فیلتر پیدا نشد.
-            </div>
+            <?php endif; ?>
 
         <?php else: ?>
 
-            <div class="empty-state">
-
-                <i class="bi bi-clipboard-check"></i>
-
-                <h5>هنوز هیچ وظیفه‌ای ندارید!</h5>
-
-                <p>
-                    با دکمه افزودن وظیفه جدید، اولین وظیفه خود را ایجاد کنید.
-                </p>
-
+            <div class="alert alert-danger text-center db-error">
+                دریافت وظایف با مشکل مواجه شد.
             </div>
 
         <?php endif; ?>
 
-    <?php else: ?>
+    </main>
 
-        <div class="alert alert-danger text-center db-error">
-            دریافت وظایف با مشکل مواجه شد.
-        </div>
+    <?php include __DIR__ . '/includes/footer.php'; ?>
 
-    <?php endif; ?>
+    <?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
 
-</main>
+    <script>
+        (function() {
 
-<?php include __DIR__ . '/includes/footer.php'; ?>
+            const cards = document.querySelectorAll('.task-card');
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const filterEmpty = document.getElementById('filterEmpty');
 
-<?php include __DIR__ . '/includes/bootstrap_js.php'; ?>
+            function filterTasks(filter) {
 
-<script>
-    (function () {
+                let visibleCount = 0;
 
-        const cards = document.querySelectorAll('.task-card');
-        const filterButtons = document.querySelectorAll('.filter-btn');
-        const filterEmpty = document.getElementById('filterEmpty');
+                cards.forEach(function(card) {
 
-        function filterTasks(filter) {
+                    const status = card.dataset.status;
 
-            let visibleCount = 0;
+                    const visible =
+                        filter === 'all' ||
+                        status === filter;
 
-            cards.forEach(function (card) {
+                    card.style.display = visible ? '' : 'none';
 
-                const status = card.dataset.status;
+                    if (visible) {
+                        visibleCount++;
+                    }
 
-                const visible =
-                    filter === 'all' ||
-                    status === filter;
-
-                card.style.display = visible ? '' : 'none';
-
-                if (visible) {
-                    visibleCount++;
-                }
-
-            });
-
-            if (filterEmpty) {
-                filterEmpty.style.display =
-                    visibleCount === 0 ? 'block' : 'none';
-            }
-
-        }
-
-        filterButtons.forEach(function (button) {
-
-            button.addEventListener('click', function () {
-
-                filterButtons.forEach(function (item) {
-                    item.classList.remove('active');
                 });
 
-                button.classList.add('active');
+                if (filterEmpty) {
+                    filterEmpty.style.display =
+                        visibleCount === 0 ? 'block' : 'none';
+                }
 
-                filterTasks(button.dataset.filter);
+            }
+
+            filterButtons.forEach(function(button) {
+
+                button.addEventListener('click', function() {
+
+                    filterButtons.forEach(function(item) {
+                        item.classList.remove('active');
+                    });
+
+                    button.classList.add('active');
+
+                    filterTasks(button.dataset.filter);
+
+                });
 
             });
 
-        });
-
-    })();
-</script>
+        })();
+    </script>
 
 </body>
+
 </html>
